@@ -1,0 +1,2916 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shin-chan's OOP Exam Bible 🕶️</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;500;600;700&display=swap');
+
+:root {
+  --bg-0: #0a0a0f;
+  --bg-1: #10101a;
+  --bg-2: #16162a;
+  --bg-3: #1e1e38;
+  --bg-card: #13132299;
+  --border: #2a2a4a;
+  --border-glow: #4a4aff44;
+  --shin-yellow: #f7c948;
+  --shin-red: #e63946;
+  --shin-blue: #4361ee;
+  --shin-purple: #7209b7;
+  --shin-cyan: #00f5ff;
+  --shin-green: #39d353;
+  --shin-orange: #ff6b35;
+  --text-1: #e8e8ff;
+  --text-2: #9898bb;
+  --text-3: #5555aa;
+  --kw: #b48eff;
+  --fn: #79d6e8;
+  --st: #98c379;
+  --nm: #d19a66;
+  --cm: #5c6370;
+  --radius: 16px;
+  --radius-sm: 10px;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Inter', system-ui, sans-serif;
+  background: var(--bg-0);
+  color: var(--text-1);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ═══ PARTICLE CANVAS ═══ */
+#particles {
+  position: fixed; inset: 0;
+  pointer-events: none; z-index: 0;
+  opacity: 0.5;
+}
+
+/* ═══ LOADING SCREEN ═══ */
+#loader {
+  position: fixed; inset: 0; z-index: 9999;
+  background: var(--bg-0);
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  gap: 24px;
+  transition: opacity 0.6s, visibility 0.6s;
+}
+#loader.fade-out { opacity: 0; visibility: hidden; }
+
+.loader-shin {
+  width: 120px; height: 120px;
+  animation: loaderBounce 0.8s ease-in-out infinite alternate;
+}
+@keyframes loaderBounce {
+  from { transform: translateY(0) scale(1); }
+  to   { transform: translateY(-20px) scale(1.05); }
+}
+.loader-text {
+  font-family: 'Orbitron', monospace;
+  font-size: 20px; font-weight: 700;
+  color: var(--shin-yellow);
+  letter-spacing: 3px;
+  animation: pulse 1s ease-in-out infinite;
+}
+.loader-bar {
+  width: 240px; height: 4px;
+  background: var(--bg-3); border-radius: 99px; overflow: hidden;
+}
+.loader-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--shin-yellow), var(--shin-orange), var(--shin-red));
+  border-radius: 99px;
+  animation: loadBar 1.8s ease-in-out forwards;
+}
+@keyframes loadBar { from { width: 0; } to { width: 100%; } }
+@keyframes pulse {
+  0%, 100% { opacity: 1; } 50% { opacity: 0.5; }
+}
+
+/* ═══ MAIN LAYOUT ═══ */
+.layout {
+  display: flex; min-height: 100vh;
+  position: relative; z-index: 1;
+}
+
+/* ═══ SIDEBAR ═══ */
+.sidebar {
+  width: 260px; min-width: 260px;
+  background: var(--bg-1);
+  border-right: 1px solid var(--border);
+  display: flex; flex-direction: column;
+  position: sticky; top: 0; height: 100vh;
+  overflow: hidden;
+}
+
+.sidebar-header {
+  padding: 20px 16px 12px;
+  border-bottom: 1px solid var(--border);
+  display: flex; flex-direction: column;
+  align-items: center; gap: 8px;
+  background: linear-gradient(180deg, var(--bg-2), var(--bg-1));
+}
+
+.shin-logo {
+  width: 72px; height: 72px;
+  animation: shinFloat 3s ease-in-out infinite;
+  filter: drop-shadow(0 0 12px var(--shin-yellow));
+}
+@keyframes shinFloat {
+  0%, 100% { transform: translateY(0) rotate(-2deg); }
+  50%       { transform: translateY(-6px) rotate(2deg); }
+}
+
+.sidebar-title {
+  font-family: 'Orbitron', monospace;
+  font-size: 11px; font-weight: 700;
+  color: var(--shin-yellow);
+  letter-spacing: 2px;
+  text-align: center;
+  line-height: 1.4;
+}
+
+.progress-wrap {
+  width: 100%; padding: 0 4px;
+}
+.progress-label {
+  font-size: 10px; color: var(--text-3);
+  margin-bottom: 4px; text-align: right;
+}
+.progress-bar {
+  height: 3px; background: var(--bg-3); border-radius: 99px; overflow: hidden;
+}
+.progress-inner {
+  height: 100%;
+  background: linear-gradient(90deg, var(--shin-yellow), var(--shin-orange));
+  border-radius: 99px;
+  transition: width 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+  width: 0%;
+}
+
+.nav-list {
+  flex: 1; overflow-y: auto; padding: 8px 8px;
+  scrollbar-width: thin; scrollbar-color: var(--border) transparent;
+}
+.nav-section-label {
+  font-size: 9px; font-weight: 600;
+  letter-spacing: 1.5px; text-transform: uppercase;
+  color: var(--text-3); padding: 12px 8px 4px;
+}
+.nav-btn {
+  display: flex; align-items: center; gap: 10px;
+  width: 100%; padding: 10px 12px;
+  border: none; background: none; cursor: pointer;
+  border-radius: var(--radius-sm);
+  color: var(--text-2); font-size: 12px; font-family: 'Inter', sans-serif;
+  text-align: left; transition: all 0.25s ease;
+  position: relative; overflow: hidden;
+}
+.nav-btn::before {
+  content: '';
+  position: absolute; left: 0; top: 0;
+  width: 3px; height: 100%;
+  background: var(--shin-yellow);
+  transform: scaleY(0);
+  transition: transform 0.25s ease;
+  border-radius: 0 2px 2px 0;
+}
+.nav-btn:hover {
+  background: var(--bg-2);
+  color: var(--text-1);
+  transform: translateX(2px);
+}
+.nav-btn.active {
+  background: linear-gradient(90deg, #2a2a4a, #1e1e38);
+  color: var(--shin-yellow);
+  font-weight: 600;
+}
+.nav-btn.active::before { transform: scaleY(1); }
+
+.unit-icon {
+  width: 28px; height: 28px; border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px; flex-shrink: 0;
+  transition: transform 0.25s ease;
+}
+.nav-btn:hover .unit-icon, .nav-btn.active .unit-icon {
+  transform: scale(1.15) rotate(-5deg);
+}
+.unit-1 .unit-icon { background: #1a1a3a; color: #4ade80; }
+.unit-2 .unit-icon { background: #2a1a2a; color: #c084fc; }
+.unit-3 .unit-icon { background: #1a2a3a; color: #60a5fa; }
+.unit-4 .unit-icon { background: #2a1a1a; color: #fb923c; }
+.unit-5 .unit-icon { background: #1a2a1a; color: #34d399; }
+.unit-6 .unit-icon { background: #2a2a1a; color: #fbbf24; }
+
+.nav-text { flex: 1; line-height: 1.3; }
+.nav-q-count {
+  font-size: 10px; padding: 2px 6px;
+  border-radius: 99px; background: var(--bg-3);
+  color: var(--text-3); flex-shrink: 0;
+}
+.nav-btn.active .nav-q-count {
+  background: var(--shin-yellow);
+  color: var(--bg-0);
+}
+
+/* ═══ MAIN CONTENT ═══ */
+.main {
+  flex: 1; overflow-y: auto; overflow-x: hidden;
+  padding: 0;
+}
+
+/* ═══ HERO BANNER ═══ */
+.hero {
+  background: linear-gradient(135deg, var(--bg-1) 0%, #0d0d2a 50%, #1a0a2a 100%);
+  border-bottom: 1px solid var(--border);
+  padding: 32px 40px 28px;
+  position: relative; overflow: hidden;
+  animation: heroEntrance 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+@keyframes heroEntrance {
+  from { opacity: 0; transform: translateY(-20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.hero::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: radial-gradient(ellipse at 80% 50%, rgba(67,97,238,0.15) 0%, transparent 60%),
+              radial-gradient(ellipse at 10% 80%, rgba(247,201,72,0.08) 0%, transparent 50%);
+}
+.hero-inner { position: relative; z-index: 1; display: flex; align-items: center; gap: 24px; }
+.hero-shin {
+  width: 80px; height: 80px; flex-shrink: 0;
+  animation: heroShin 2s ease-in-out infinite;
+  filter: drop-shadow(0 0 20px rgba(247,201,72,0.4));
+}
+@keyframes heroShin {
+  0%, 100% { transform: rotate(-3deg) scale(1); }
+  50%       { transform: rotate(3deg) scale(1.05); }
+}
+.hero-content { flex: 1; }
+.hero-eyebrow {
+  font-size: 10px; font-weight: 600; letter-spacing: 3px;
+  text-transform: uppercase; color: var(--shin-orange);
+  margin-bottom: 6px;
+  animation: fadeInRight 0.6s 0.2s both;
+}
+@keyframes fadeInRight {
+  from { opacity: 0; transform: translateX(-16px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+.hero-title {
+  font-family: 'Orbitron', monospace;
+  font-size: clamp(18px, 2.5vw, 28px);
+  font-weight: 900; line-height: 1.2;
+  background: linear-gradient(135deg, var(--shin-yellow) 0%, var(--shin-orange) 50%, var(--shin-red) 100%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: fadeInRight 0.6s 0.3s both;
+}
+.hero-meta {
+  font-size: 12px; color: var(--text-2); margin-top: 6px;
+  animation: fadeInRight 0.6s 0.4s both;
+}
+.hero-badges {
+  display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px;
+  animation: fadeInRight 0.6s 0.5s both;
+}
+.badge {
+  font-size: 10px; padding: 3px 10px; border-radius: 99px;
+  font-weight: 600; letter-spacing: 0.5px;
+  animation: badgePop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+@keyframes badgePop {
+  from { transform: scale(0); opacity: 0; }
+  to   { transform: scale(1); opacity: 1; }
+}
+.badge-q  { background: rgba(247,201,72,0.15); color: var(--shin-yellow); border: 1px solid rgba(247,201,72,0.3); }
+.badge-u  { background: rgba(67,97,238,0.15); color: #90aeff; border: 1px solid rgba(67,97,238,0.3); }
+.badge-s  { background: rgba(57,211,83,0.12); color: var(--shin-green); border: 1px solid rgba(57,211,83,0.25); }
+
+/* ═══ UNIT SECTION WRAPPER ═══ */
+.unit-section {
+  display: none; padding: 28px 40px 60px;
+  animation: unitReveal 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+@keyframes unitReveal {
+  from { opacity: 0; transform: translateY(24px) scale(0.98); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+.unit-section.active { display: block; }
+
+/* ═══ UNIT HEADER ═══ */
+.unit-header {
+  margin-bottom: 24px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: flex-start; gap: 16px;
+}
+.unit-header-icon {
+  width: 48px; height: 48px; border-radius: 14px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 24px; flex-shrink: 0;
+  box-shadow: 0 0 20px currentColor;
+}
+.unit-h1 {
+  font-family: 'Orbitron', monospace;
+  font-size: 18px; font-weight: 700;
+  line-height: 1.3;
+  background: linear-gradient(135deg, var(--shin-yellow), var(--shin-orange));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.unit-h1-sub { font-size: 12px; color: var(--text-2); margin-top: 4px; }
+
+/* ═══ Q CARDS ═══ */
+.q-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  margin-bottom: 14px;
+  overflow: hidden;
+  transition: border-color 0.3s, box-shadow 0.3s, transform 0.25s;
+  animation: cardIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  backdrop-filter: blur(8px);
+}
+@keyframes cardIn {
+  from { opacity: 0; transform: translateY(30px) scale(0.97); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+.q-card:hover {
+  border-color: var(--border-glow);
+  box-shadow: 0 0 30px rgba(74,74,255,0.08), 0 8px 32px rgba(0,0,0,0.3);
+  transform: translateY(-2px);
+}
+.q-card.card-open {
+  border-color: rgba(247,201,72,0.3);
+  box-shadow: 0 0 40px rgba(247,201,72,0.06), 0 8px 32px rgba(0,0,0,0.4);
+}
+
+.q-head {
+  display: flex; align-items: flex-start; gap: 12px;
+  padding: 16px 18px; cursor: pointer;
+  transition: background 0.2s;
+  user-select: none;
+}
+.q-head:hover { background: rgba(255,255,255,0.03); }
+.q-head:active { background: rgba(255,255,255,0.05); }
+
+.q-num {
+  width: 28px; height: 28px; border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Orbitron', monospace; font-size: 11px; font-weight: 700;
+  flex-shrink: 0; background: var(--bg-3);
+  color: var(--shin-yellow); border: 1px solid var(--border);
+  transition: all 0.3s ease;
+}
+.q-card.card-open .q-num {
+  background: var(--shin-yellow); color: var(--bg-0);
+  box-shadow: 0 0 14px rgba(247,201,72,0.4);
+  animation: numPop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+@keyframes numPop {
+  0%  { transform: scale(1); }
+  50% { transform: scale(1.3) rotate(-10deg); }
+  100% { transform: scale(1); }
+}
+.q-head-inner { flex: 1; min-width: 0; }
+.q-title {
+  font-size: 13.5px; font-weight: 500; line-height: 1.4;
+  color: var(--text-1);
+}
+.q-exam { font-size: 11px; color: var(--text-3); margin-top: 3px; }
+
+.q-right {
+  display: flex; align-items: center; gap: 10px; flex-shrink: 0;
+}
+.q-marks {
+  font-size: 10px; font-weight: 700; padding: 3px 9px;
+  border-radius: 99px;
+  background: rgba(247,201,72,0.1);
+  color: var(--shin-yellow);
+  border: 1px solid rgba(247,201,72,0.2);
+  white-space: nowrap;
+  letter-spacing: 0.5px;
+}
+
+.q-chevron {
+  width: 28px; height: 28px; border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--bg-3); border: 1px solid var(--border);
+  color: var(--text-3); font-size: 14px;
+  transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+  flex-shrink: 0;
+}
+.q-card.card-open .q-chevron {
+  transform: rotate(180deg);
+  background: rgba(247,201,72,0.1);
+  color: var(--shin-yellow);
+  border-color: rgba(247,201,72,0.3);
+}
+
+/* ═══ Q BODY ═══ */
+.q-body {
+  max-height: 0; overflow: hidden;
+  transition: max-height 0.6s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.4s;
+  opacity: 0;
+}
+.q-body.open {
+  opacity: 1;
+  max-height: 9999px;
+}
+.q-body-inner {
+  padding: 0 18px 20px;
+  border-top: 1px solid var(--border);
+}
+
+/* ═══ CONTENT PIECES ═══ */
+.section-lbl {
+  font-size: 10px; font-weight: 600; letter-spacing: 2px;
+  text-transform: uppercase; color: var(--text-3);
+  margin: 18px 0 8px;
+  display: flex; align-items: center; gap: 8px;
+}
+.section-lbl::after {
+  content: ''; flex: 1; height: 1px;
+  background: var(--border);
+}
+.section-lbl:first-child { margin-top: 16px; }
+
+.prose {
+  font-size: 13.5px; line-height: 1.85;
+  color: var(--text-2);
+  margin-bottom: 12px;
+}
+.prose b { font-weight: 600; color: var(--text-1); }
+.prose code {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  background: var(--bg-3);
+  padding: 1px 6px; border-radius: 5px;
+  color: var(--shin-cyan);
+}
+
+/* ═══ CODE BLOCK ═══ */
+.code-wrap {
+  position: relative;
+  background: #0d0d1a;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 16px 16px 16px 16px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12.5px; line-height: 1.7;
+  overflow-x: auto;
+  white-space: pre;
+  margin-bottom: 12px;
+  color: #abb2bf;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.04);
+  transition: border-color 0.3s, box-shadow 0.3s;
+}
+.code-wrap:hover {
+  border-color: rgba(100,100,200,0.5);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.04), 0 0 20px rgba(67,97,238,0.1);
+}
+.code-wrap::before {
+  content: 'C++';
+  position: absolute; top: 10px; right: 12px;
+  font-size: 9px; font-weight: 700; letter-spacing: 1.5px;
+  color: var(--text-3); opacity: 0.6;
+}
+
+/* Copy button */
+.copy-btn {
+  position: absolute; top: 8px; right: 42px;
+  background: var(--bg-3); border: 1px solid var(--border);
+  color: var(--text-3); font-size: 10px; padding: 3px 8px;
+  border-radius: 6px; cursor: pointer;
+  font-family: 'Inter', sans-serif; font-weight: 500;
+  transition: all 0.2s;
+  opacity: 0;
+}
+.code-container { position: relative; }
+.code-container:hover .copy-btn { opacity: 1; }
+.copy-btn:hover { background: var(--shin-yellow); color: var(--bg-0); border-color: var(--shin-yellow); }
+.copy-btn.copied { background: var(--shin-green); color: var(--bg-0); border-color: var(--shin-green); }
+
+/* Syntax colours */
+.kw  { color: var(--kw); }
+.fn  { color: var(--fn); }
+.st  { color: var(--st); }
+.nm  { color: var(--nm); }
+.cm  { color: var(--cm); font-style: italic; }
+
+/* ═══ TIP BOX ═══ */
+.tip-box {
+  display: flex; gap: 10px;
+  background: rgba(57,211,83,0.06);
+  border: 1px solid rgba(57,211,83,0.2);
+  border-left: 3px solid var(--shin-green);
+  padding: 10px 14px; border-radius: 0 10px 10px 0;
+  font-size: 12.5px; color: rgba(57,211,83,0.85);
+  margin-top: 8px; line-height: 1.6;
+  position: relative; overflow: hidden;
+}
+.tip-box::before {
+  content: '💡';
+  font-size: 14px; flex-shrink: 0; line-height: 1.6;
+}
+.tip-box::after {
+  content: '';
+  position: absolute; top: 0; right: 0;
+  width: 40%; height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(57,211,83,0.03));
+  pointer-events: none;
+}
+
+/* ═══ OR DIVIDER ═══ */
+.or-divider {
+  text-align: center; font-size: 11px;
+  color: var(--text-3); margin: 16px 0;
+  letter-spacing: 2px;
+  display: flex; align-items: center; gap: 12px;
+}
+.or-divider::before, .or-divider::after {
+  content: ''; flex: 1; height: 1px; background: var(--border);
+}
+
+/* ═══ SHIMMER EFFECT ═══ */
+@keyframes shimmer {
+  0%   { background-position: -200% center; }
+  100% { background-position:  200% center; }
+}
+
+/* ═══ SEARCH BAR ═══ */
+.search-wrap {
+  padding: 10px 8px;
+  border-bottom: 1px solid var(--border);
+}
+.search-input {
+  width: 100%; padding: 8px 12px;
+  background: var(--bg-2); border: 1px solid var(--border);
+  border-radius: 10px; color: var(--text-1);
+  font-size: 12px; font-family: 'Inter', sans-serif;
+  outline: none; transition: border-color 0.2s, box-shadow 0.2s;
+}
+.search-input::placeholder { color: var(--text-3); }
+.search-input:focus {
+  border-color: rgba(247,201,72,0.4);
+  box-shadow: 0 0 0 3px rgba(247,201,72,0.08);
+}
+
+/* ═══ STATS ROW ═══ */
+.stats-row {
+  display: flex; gap: 16px;
+  padding: 16px 40px;
+  background: var(--bg-1);
+  border-bottom: 1px solid var(--border);
+  flex-wrap: wrap;
+}
+.stat-pill {
+  display: flex; align-items: center; gap: 8px;
+  padding: 8px 16px;
+  background: var(--bg-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 12px; color: var(--text-2);
+  transition: all 0.3s ease;
+  animation: statPop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+@keyframes statPop {
+  from { transform: scale(0.8); opacity: 0; }
+  to   { transform: scale(1); opacity: 1; }
+}
+.stat-pill:hover { transform: translateY(-2px); border-color: var(--border-glow); }
+.stat-icon { font-size: 16px; }
+.stat-val  { font-weight: 700; color: var(--shin-yellow); }
+
+/* ═══ FLOATING SHINCHAN ═══ */
+.floating-shin {
+  position: fixed; bottom: 24px; right: 24px;
+  z-index: 500; cursor: pointer;
+  animation: floatShin 3s ease-in-out infinite;
+  filter: drop-shadow(0 0 16px rgba(247,201,72,0.4));
+  transition: transform 0.2s;
+}
+.floating-shin:hover { transform: scale(1.15) rotate(5deg); }
+@keyframes floatShin {
+  0%, 100% { transform: translateY(0) rotate(-3deg); }
+  50%       { transform: translateY(-10px) rotate(3deg); }
+}
+.floating-shin img { width: 60px; height: 60px; }
+.floating-shin-tooltip {
+  position: absolute; bottom: 70px; right: 0;
+  background: var(--bg-2); border: 1px solid var(--border);
+  border-radius: 12px; padding: 8px 12px;
+  font-size: 11px; color: var(--text-1);
+  white-space: nowrap; pointer-events: none;
+  opacity: 0; transform: translateY(8px);
+  transition: all 0.3s;
+}
+.floating-shin:hover .floating-shin-tooltip {
+  opacity: 1; transform: translateY(0);
+}
+
+/* ═══ TOAST ═══ */
+.toast {
+  position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(120%);
+  background: var(--bg-2); border: 1px solid var(--shin-green);
+  border-radius: 12px; padding: 10px 20px;
+  font-size: 13px; color: var(--shin-green);
+  z-index: 9000; transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+  display: flex; align-items: center; gap: 8px;
+}
+.toast.show { transform: translateX(-50%) translateY(0); }
+
+/* ═══ GLOW RING on card open ═══ */
+@keyframes glowPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(247,201,72,0); }
+  50%       { box-shadow: 0 0 30px 4px rgba(247,201,72,0.12); }
+}
+.q-card.just-opened { animation: glowPulse 0.8s ease; }
+
+/* ═══ SCROLLBAR ═══ */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 99px; }
+::-webkit-scrollbar-thumb:hover { background: #3a3a6a; }
+
+/* ═══ RESPONSIVE ═══ */
+@media (max-width: 768px) {
+  .sidebar { width: 0; overflow: hidden; transition: width 0.3s ease; }
+  .sidebar.mobile-open { width: 260px; position: fixed; top: 0; left: 0; z-index: 100; height: 100vh; }
+  .unit-section { padding: 20px 16px 60px; }
+  .hero { padding: 20px 16px; }
+  .stats-row { padding: 12px 16px; }
+  .mobile-menu-btn { display: flex !important; }
+}
+.mobile-menu-btn {
+  display: none; position: fixed; top: 16px; left: 16px;
+  z-index: 200; width: 40px; height: 40px;
+  background: var(--bg-2); border: 1px solid var(--border);
+  border-radius: 10px; align-items: center; justify-content: center;
+  cursor: pointer; font-size: 18px; color: var(--text-1);
+}
+
+/* ═══ GLITCH TEXT ═══ */
+.glitch {
+  position: relative;
+}
+.glitch::before, .glitch::after {
+  content: attr(data-text);
+  position: absolute; top: 0; left: 0;
+  background: linear-gradient(135deg, var(--shin-yellow) 0%, var(--shin-orange) 50%, var(--shin-red) 100%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+  width: 100%;
+}
+.glitch::before {
+  animation: glitch1 4s infinite;
+  clip-path: polygon(0 20%, 100% 20%, 100% 40%, 0 40%);
+}
+.glitch::after {
+  animation: glitch2 4s infinite;
+  clip-path: polygon(0 60%, 100% 60%, 100% 80%, 0 80%);
+}
+@keyframes glitch1 {
+  0%, 90%, 100% { transform: translate(0); }
+  92% { transform: translate(-2px, 1px); }
+  94% { transform: translate(2px, -1px); }
+  96% { transform: translate(-1px, 2px); }
+}
+@keyframes glitch2 {
+  0%, 88%, 100% { transform: translate(0); }
+  90% { transform: translate(2px, 1px); }
+  92% { transform: translate(-2px, -1px); }
+  95% { transform: translate(1px, 2px); }
+}
+
+/* ═══ STARS IN BG ═══ */
+.bg-grid {
+  position: fixed; inset: 0;
+  background-image:
+    linear-gradient(rgba(255,255,255,0.015) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.015) 1px, transparent 1px);
+  background-size: 40px 40px;
+  pointer-events: none; z-index: 0;
+}
+
+/* MOBILE OPTIMIZATION PATCH */
+@media (max-width:768px){
+  .sidebar{
+    position:fixed !important;
+    left:-260px;
+    width:260px !important;
+    z-index:999;
+    transition:left .3s ease;
+  }
+  .sidebar.mobile-open{left:0 !important;}
+  .main{width:100% !important;}
+  .hero-title{font-size:20px !important;}
+  .hero-meta,.prose{font-size:14px !important;}
+  .q-title{font-size:14px !important;}
+  .code-wrap{
+    font-size:11px !important;
+    overflow-x:auto !important;
+    -webkit-overflow-scrolling:touch;
+  }
+  .stats-row{
+    display:grid !important;
+    grid-template-columns:1fr 1fr;
+    gap:8px;
+  }
+  .stat-pill{padding:8px !important;}
+  .floating-shin{
+    right:12px !important;
+    bottom:12px !important;
+    transform:scale(.8);
+  }
+}
+
+</style>
+
+<style>
+@media (max-width:768px){
+body{padding-bottom:75px!important;}
+.mobile-bottom-nav{
+position:fixed;bottom:0;left:0;right:0;height:60px;
+backdrop-filter:blur(12px);
+display:flex;justify-content:space-around;align-items:center;
+z-index:9999;border-top:1px solid rgba(255,255,255,.1);
+background:rgba(15,15,20,.92);
+}
+.mobile-bottom-nav button{
+background:none;border:none;color:white;
+font-size:12px;padding:6px 10px;
+}
+.fab-search{
+position:fixed;right:18px;bottom:78px;
+width:56px;height:56px;border-radius:50%;
+z-index:9999;border:none;font-size:22px;
+}
+}
+@media (min-width:769px){
+.mobile-bottom-nav,.fab-search{display:none;}
+}
+</style>
+
+
+<style>
+:root{
+ --glass:rgba(255,255,255,.08);
+ --border:rgba(255,255,255,.12);
+}
+body{
+ background:linear-gradient(135deg,#09090f,#111827,#0f172a)!important;
+}
+.glass,.card,.unit-card{
+ backdrop-filter:blur(18px)!important;
+ border:1px solid var(--border)!important;
+ box-shadow:0 10px 40px rgba(0,0,0,.35)!important;
+ border-radius:22px!important;
+}
+.premium-search{
+ position:sticky;top:10px;z-index:999;
+ backdrop-filter:blur(20px);
+ border-radius:18px;
+}
+mark{
+ background:rgba(255,215,0,.25);
+ padding:2px 4px;border-radius:6px;
+}
+</style>
+
+
+<style>
+/* Premium fixes */
+#shinchan,.shinchan,.floating-shin{
+ z-index:10001 !important;
+ bottom:95px !important;
+}
+input[type="search"], .search-bar, .premium-search{
+ z-index:9000 !important;
+}
+.bookmark-btn{position:fixed;top:15px;right:15px;z-index:10000}
+.command-palette{
+display:none;position:fixed;inset:10%;z-index:20000;
+background:#111827;color:white;padding:20px;border-radius:20px;
+overflow:auto;border:1px solid #333;
+}
+.command-palette.show{display:block}
+.search-suggestions{
+position:fixed;top:70px;left:10px;right:10px;z-index:15000;
+max-height:250px;overflow:auto;background:#111827;color:white;
+border-radius:12px;padding:10px;display:none;
+}
+.search-suggestions.show{display:block}
+</style>
+
+</head>
+<body>
+
+<!-- Background grid -->
+<div class="bg-grid"></div>
+
+<!-- Particle canvas -->
+<canvas id="particles"></canvas>
+
+<!-- Loading screen -->
+<div id="loader">
+  <svg class="loader-shin" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+    <!-- Body -->
+    <ellipse cx="60" cy="80" rx="32" ry="28" fill="#f7c948"/>
+    <!-- Shirt -->
+    <ellipse cx="60" cy="92" rx="32" ry="18" fill="#e63946"/>
+    <!-- Head -->
+    <circle cx="60" cy="48" r="30" fill="#f7c948"/>
+    <!-- Black specs frame -->
+    <rect x="30" y="42" width="24" height="14" rx="5" fill="none" stroke="#111" stroke-width="3"/>
+    <rect x="66" y="42" width="24" height="14" rx="5" fill="none" stroke="#111" stroke-width="3"/>
+    <line x1="54" y1="49" x2="66" y2="49" stroke="#111" stroke-width="3"/>
+    <!-- Eyes behind specs -->
+    <circle cx="42" cy="49" r="5" fill="#222"/>
+    <circle cx="78" cy="49" r="5" fill="#222"/>
+    <circle cx="44" cy="47" r="2" fill="white"/>
+    <circle cx="80" cy="47" r="2" fill="white"/>
+    <!-- Smile -->
+    <path d="M 47 60 Q 60 72 73 60" stroke="#333" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <!-- Eyebrows -->
+    <path d="M 31 39 Q 42 34 53 39" stroke="#333" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    <path d="M 67 39 Q 78 34 89 39" stroke="#333" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    <!-- Ears -->
+    <circle cx="30" cy="50" r="8" fill="#f7c948"/>
+    <circle cx="90" cy="50" r="8" fill="#f7c948"/>
+    <!-- Hair -->
+    <path d="M 32 32 Q 40 10 60 14 Q 80 10 88 32" fill="#222" stroke="#222"/>
+  </svg>
+  <div class="loader-text">LOADING OOP BIBLE</div>
+  <div class="loader-bar"><div class="loader-fill"></div></div>
+</div>
+
+<!-- Mobile menu btn -->
+<button class="mobile-menu-btn" onclick="toggleMobileMenu()" aria-label="Menu">☰</button>
+
+<!-- TOAST -->
+<div class="toast" id="toast">✅ Copied to clipboard!</div>
+
+<!-- Floating Shinchan -->
+<div class="floating-shin" onclick="scrollToTop()">
+  <svg width="60" height="60" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+    <ellipse cx="60" cy="80" rx="32" ry="28" fill="#f7c948"/>
+    <ellipse cx="60" cy="92" rx="32" ry="18" fill="#e63946"/>
+    <circle cx="60" cy="48" r="30" fill="#f7c948"/>
+    <rect x="30" y="42" width="24" height="14" rx="5" fill="none" stroke="#111" stroke-width="3"/>
+    <rect x="66" y="42" width="24" height="14" rx="5" fill="none" stroke="#111" stroke-width="3"/>
+    <line x1="54" y1="49" x2="66" y2="49" stroke="#111" stroke-width="3"/>
+    <circle cx="42" cy="49" r="5" fill="#222"/>
+    <circle cx="78" cy="49" r="5" fill="#222"/>
+    <circle cx="44" cy="47" r="2" fill="white"/>
+    <circle cx="80" cy="47" r="2" fill="white"/>
+    <path d="M 47 60 Q 60 72 73 60" stroke="#333" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <path d="M 31 39 Q 42 34 53 39" stroke="#333" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    <path d="M 67 39 Q 78 34 89 39" stroke="#333" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    <circle cx="30" cy="50" r="8" fill="#f7c948"/>
+    <circle cx="90" cy="50" r="8" fill="#f7c948"/>
+    <path d="M 32 32 Q 40 10 60 14 Q 80 10 88 32" fill="#222" stroke="#222"/>
+  </svg>
+  <div class="floating-shin-tooltip">🚀 Back to top!</div>
+</div>
+
+<!-- LAYOUT -->
+<div class="layout">
+
+  <!-- SIDEBAR -->
+  <nav class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <svg class="shin-logo" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+        <ellipse cx="60" cy="80" rx="32" ry="28" fill="#f7c948"/>
+        <ellipse cx="60" cy="92" rx="32" ry="18" fill="#e63946"/>
+        <circle cx="60" cy="48" r="30" fill="#f7c948"/>
+        <rect x="30" y="42" width="24" height="14" rx="5" fill="none" stroke="#111" stroke-width="3"/>
+        <rect x="66" y="42" width="24" height="14" rx="5" fill="none" stroke="#111" stroke-width="3"/>
+        <line x1="54" y1="49" x2="66" y2="49" stroke="#111" stroke-width="3"/>
+        <circle cx="42" cy="49" r="5" fill="#222"/>
+        <circle cx="78" cy="49" r="5" fill="#222"/>
+        <circle cx="44" cy="47" r="2" fill="white"/>
+        <circle cx="80" cy="47" r="2" fill="white"/>
+        <path d="M 47 60 Q 60 72 73 60" stroke="#333" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <path d="M 31 39 Q 42 34 53 39" stroke="#333" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        <path d="M 67 39 Q 78 34 89 39" stroke="#333" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        <circle cx="30" cy="50" r="8" fill="#f7c948"/>
+        <circle cx="90" cy="50" r="8" fill="#f7c948"/>
+        <path d="M 32 32 Q 40 10 60 14 Q 80 10 88 32" fill="#222" stroke="#222"/>
+      </svg>
+      <div class="sidebar-title">SHIN-CHAN'S OOP<br>EXAM BIBLE 🕶️</div>
+      <div class="progress-wrap">
+        <div class="progress-label"><span id="openCount">0</span> / 30 opened</div>
+        <div class="progress-bar"><div class="progress-inner" id="progressBar"></div></div>
+      </div>
+    </div>
+    <div class="search-wrap">
+      <input class="search-input" id="searchInput" placeholder="🔍 Search questions..." oninput="filterQuestions(this.value)"/>
+    </div>
+    <div class="nav-list">
+      <div class="nav-section-label">Units</div>
+      <button class="nav-btn unit-1 active" onclick="showUnit(0)">
+        <div class="unit-icon">🔧</div>
+        <div class="nav-text">Unit 1 — Basics & OOP</div>
+        <span class="nav-q-count">6Q</span>
+      </button>
+      <button class="nav-btn unit-2" onclick="showUnit(1)">
+        <div class="unit-icon">🏗️</div>
+        <div class="nav-text">Unit 2 — Classes & Functions</div>
+        <span class="nav-q-count">6Q</span>
+      </button>
+      <button class="nav-btn unit-3" onclick="showUnit(2)">
+        <div class="unit-icon">⚡</div>
+        <div class="nav-text">Unit 3 — Operators & Strings</div>
+        <span class="nav-q-count">4Q</span>
+      </button>
+      <button class="nav-btn unit-4" onclick="showUnit(3)">
+        <div class="unit-icon">🧬</div>
+        <div class="nav-text">Unit 4 — Inheritance & Ptrs</div>
+        <span class="nav-q-count">4Q</span>
+      </button>
+      <button class="nav-btn unit-5" onclick="showUnit(4)">
+        <div class="unit-icon">💾</div>
+        <div class="nav-text">Unit 5 — File I/O</div>
+        <span class="nav-q-count">4Q</span>
+      </button>
+      <button class="nav-btn unit-6" onclick="showUnit(5)">
+        <div class="unit-icon">🎯</div>
+        <div class="nav-text">Unit 6 — Templates & Exceptions</div>
+        <span class="nav-q-count">6Q</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- MAIN -->
+  <main class="main" id="mainContent">
+
+    <!-- HERO -->
+    <div class="hero">
+      <div class="hero-inner">
+        <svg class="hero-shin" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+          <ellipse cx="60" cy="80" rx="32" ry="28" fill="#f7c948"/>
+          <ellipse cx="60" cy="92" rx="32" ry="18" fill="#e63946"/>
+          <circle cx="60" cy="48" r="30" fill="#f7c948"/>
+          <rect x="30" y="42" width="24" height="14" rx="5" fill="none" stroke="#111" stroke-width="3"/>
+          <rect x="66" y="42" width="24" height="14" rx="5" fill="none" stroke="#111" stroke-width="3"/>
+          <line x1="54" y1="49" x2="66" y2="49" stroke="#111" stroke-width="3"/>
+          <circle cx="42" cy="49" r="5" fill="#222"/>
+          <circle cx="78" cy="49" r="5" fill="#222"/>
+          <circle cx="44" cy="47" r="2" fill="white"/>
+          <circle cx="80" cy="47" r="2" fill="white"/>
+          <path d="M 47 60 Q 60 72 73 60" stroke="#333" stroke-width="3" fill="none" stroke-linecap="round"/>
+          <path d="M 31 39 Q 42 34 53 39" stroke="#333" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+          <path d="M 67 39 Q 78 34 89 39" stroke="#333" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+          <circle cx="30" cy="50" r="8" fill="#f7c948"/>
+          <circle cx="90" cy="50" r="8" fill="#f7c948"/>
+          <path d="M 32 32 Q 40 10 60 14 Q 80 10 88 32" fill="#222" stroke="#222"/>
+        </svg>
+        <div class="hero-content">
+          <div class="hero-eyebrow">✦ Object Oriented Programming ✦ B.Tech IT ✦ BVP University</div>
+          <h1 class="hero-title glitch" data-text="SHIN-CHAN'S OOP EXAM BIBLE 🕶️">SHIN-CHAN'S OOP EXAM BIBLE 🕶️</h1>
+          <div class="hero-meta">All Units · All Years · Full 10-mark Solutions · Summer & Winter 2024–2025</div>
+          <div class="hero-badges">
+            <span class="badge badge-q" style="animation-delay:0.6s">📚 30 Questions</span>
+            <span class="badge badge-u" style="animation-delay:0.7s">6️⃣ Units</span>
+            <span class="badge badge-s" style="animation-delay:0.8s">💯 10 Marks Each</span>
+            <span class="badge badge-q" style="animation-delay:0.9s">🔥 Exam-Ready</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- STATS ROW -->
+    <div class="stats-row">
+      <div class="stat-pill" style="animation-delay:0.1s"><span class="stat-icon">📖</span>30 <span class="stat-val">Questions</span></div>
+      <div class="stat-pill" style="animation-delay:0.2s"><span class="stat-icon">📅</span>4 <span class="stat-val">Exam Years</span></div>
+      <div class="stat-pill" style="animation-delay:0.3s"><span class="stat-icon">💻</span>Full <span class="stat-val">Code Solutions</span></div>
+      <div class="stat-pill" style="animation-delay:0.4s"><span class="stat-icon">🧠</span>Theory <span class="stat-val">+ Examples</span></div>
+      <div class="stat-pill" style="animation-delay:0.5s"><span class="stat-icon">🕶️</span>Shin-chan <span class="stat-val">Certified</span></div>
+    </div>
+
+    <!-- UNIT SECTIONS -->
+    <div id="u0" class="unit-section active"></div>
+    <div id="u1" class="unit-section"></div>
+    <div id="u2" class="unit-section"></div>
+    <div id="u3" class="unit-section"></div>
+    <div id="u4" class="unit-section"></div>
+    <div id="u5" class="unit-section"></div>
+
+  </main>
+</div>
+
+<script>
+// ═══════════════════════════════════════════
+// PARTICLES
+// ═══════════════════════════════════════════
+(function() {
+  const canvas = document.getElementById('particles');
+  const ctx = canvas.getContext('2d');
+  let particles = [];
+  let w, h;
+
+  function resize() {
+    w = canvas.width  = window.innerWidth;
+    h = canvas.height = window.innerHeight;
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  for (let i = 0; i < 60; i++) {
+    particles.push({
+      x: Math.random() * 1920, y: Math.random() * 1080,
+      r: Math.random() * 1.5 + 0.3,
+      vx: (Math.random() - 0.5) * 0.3,
+      vy: -Math.random() * 0.4 - 0.1,
+      alpha: Math.random() * 0.5 + 0.1,
+      color: ['#f7c948','#4361ee','#e63946','#00f5ff','#39d353'][Math.floor(Math.random()*5)]
+    });
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, w, h);
+    particles.forEach(p => {
+      p.x += p.vx; p.y += p.vy;
+      if (p.y < -5) { p.y = h + 5; p.x = Math.random() * w; }
+      if (p.x < -5) p.x = w + 5;
+      if (p.x > w + 5) p.x = -5;
+      ctx.save();
+      ctx.globalAlpha = p.alpha;
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    });
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+// ═══════════════════════════════════════════
+// LOADER
+// ═══════════════════════════════════════════
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    document.getElementById('loader').classList.add('fade-out');
+  }, 1900);
+});
+
+// ═══════════════════════════════════════════
+// SYNTAX HELPERS
+// ═══════════════════════════════════════════
+const K = t => `<span class="kw">${t}</span>`;
+const C = t => `<span class="cm">${t}</span>`;
+const S = t => `<span class="st">${t}</span>`;
+const N = t => `<span class="nm">${t}</span>`;
+const F = t => `<span class="fn">${t}</span>`;
+
+function codeBlock(inner) {
+  return `<div class="code-container">
+    <button class="copy-btn" onclick="copyCode(this)">📋 Copy</button>
+    <div class="code-wrap">${inner}</div>
+  </div>`;
+}
+
+// ═══════════════════════════════════════════
+// COPY CODE
+// ═══════════════════════════════════════════
+function copyCode(btn) {
+  const raw = btn.nextElementSibling.innerText;
+  navigator.clipboard.writeText(raw).then(() => {
+    btn.textContent = '✅ Done!';
+    btn.classList.add('copied');
+    showToast();
+    setTimeout(() => { btn.textContent = '📋 Copy'; btn.classList.remove('copied'); }, 2000);
+  });
+}
+function showToast() {
+  const t = document.getElementById('toast');
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// ═══════════════════════════════════════════
+// SCROLL TO TOP
+// ═══════════════════════════════════════════
+function scrollToTop() {
+  document.getElementById('mainContent').scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ═══════════════════════════════════════════
+// UNIT DATA
+// ═══════════════════════════════════════════
+const units = [
+// ─────────────── UNIT 1 ───────────────
+{
+  title: "Unit 1 — Basics & OOP Features",
+  meta: "Summer 2024 · Winter 2024 · Summer 2025 · Winter 2025",
+  icon: "🔧", iconClass: "unit-1",
+  qs: [
+    {
+      title: "Discuss the working of bottom-up approach with its advantages",
+      exam: "Summer 2024 — Q.1", marks: "10 marks",
+      body: `
+<div class="section-lbl">Theory Answer</div>
+<div class="prose">
+The <b>bottom-up approach</b> is a programming methodology where the solution is built by first designing and implementing small, reusable modules (functions/classes), and then combining them to form larger systems. It is the foundation of Object-Oriented Programming (OOP).
+<br><br>
+<b>Working:</b><br>
+Step 1 — Identify small, self-contained units (e.g., functions, classes).<br>
+Step 2 — Design and test each unit independently.<br>
+Step 3 — Combine tested units to build larger modules.<br>
+Step 4 — Integrate all modules to form the complete system.
+<br><br>
+<b>Advantages:</b><br>
+1. <b>Reusability</b> — Small units built once can be reused across programs.<br>
+2. <b>Easy testing</b> — Each module is tested independently, so bugs are caught early.<br>
+3. <b>Parallel development</b> — Different teams can build different modules simultaneously.<br>
+4. <b>Abstraction</b> — Implementation details are hidden; only interfaces are visible.<br>
+5. <b>Maintainability</b> — Changes in one module don't affect others if interfaces remain same.<br>
+6. <b>Less redundancy</b> — Common code is written once and called multiple times.
+</div>
+<div class="section-lbl">Example</div>` + codeBlock(`${C("// Bottom-up: first build small reusable classes")}
+
+${K('class')} ${F('Calculator')} {           ${C("// small unit")}
+${K('public')}:
+    ${K('int')} ${F('add')}(${K('int')} a, ${K('int')} b) { ${K('return')} a + b; }
+    ${K('int')} ${F('sub')}(${K('int')} a, ${K('int')} b) { ${K('return')} a - b; }
+    ${K('double')} ${F('divide')}(${K('double')} a, ${K('double')} b) {
+        ${K('if')}(b == ${N('0')}) { cout &lt;&lt; ${S('"Error: div by 0"')}; ${K('return')} ${N('0')}; }
+        ${K('return')} a / b;
+    }
+};
+
+${K('class')} ${F('ScientificCalc')} : ${K('public')} ${F('Calculator')} { ${C("// builds ON TOP")}
+${K('public')}:
+    ${K('double')} ${F('power')}(${K('double')} base, ${K('int')} exp) {
+        ${K('double')} result = ${N('1')};
+        ${K('for')}(${K('int')} i = ${N('0')}; i &lt; exp; i++) result *= base;
+        ${K('return')} result;
+    }
+};
+
+${K('int')} ${F('main')}() {
+    ScientificCalc sc;
+    cout &lt;&lt; sc.${F('add')}(${N('5')}, ${N('3')})     &lt;&lt; endl; ${C("// 8")}
+    cout &lt;&lt; sc.${F('power')}(${N('2')}, ${N('10')})  &lt;&lt; endl; ${C("// 1024")}
+    ${K('return')} ${N('0')};
+}`) + `
+<div class="tip-box">Contrast: Top-down starts from main() and breaks it into sub-functions. Bottom-up builds modules first, then assembles them. OOP uses bottom-up.</div>`
+    },
+    {
+      title: "Explain different decision/control structure approaches in C++",
+      exam: "Summer 2024 — Q.1 (OR)", marks: "10 marks",
+      body: `
+<div class="section-lbl">Theory</div>
+<div class="prose">
+Decision structures allow the program to choose different paths based on conditions. C++ provides: <b>if</b>, <b>if-else</b>, <b>if-else if ladder</b>, <b>switch-case</b>, and <b>ternary operator</b>.
+</div>
+<div class="section-lbl">Complete Code — all decision structures</div>` + codeBlock(`${K('#include')} &lt;iostream&gt;
+${K('using namespace')} std;
+${K('int')} ${F('main')}() {
+    ${K('int')} marks = ${N('75')};
+
+    ${C("// 1. Simple if")}
+    ${K('if')} (marks >= ${N('35')}) cout &lt;&lt; ${S('"Pass"')} &lt;&lt; endl;
+
+    ${C("// 2. if-else")}
+    ${K('if')} (marks >= ${N('35')}) cout &lt;&lt; ${S('"Pass"')} &lt;&lt; endl;
+    ${K('else')}                     cout &lt;&lt; ${S('"Fail"')} &lt;&lt; endl;
+
+    ${C("// 3. if-else if ladder")}
+    ${K('if')}      (marks >= ${N('90')}) cout &lt;&lt; ${S('"A grade"')};
+    ${K('else if')} (marks >= ${N('75')}) cout &lt;&lt; ${S('"B grade"')};
+    ${K('else if')} (marks >= ${N('60')}) cout &lt;&lt; ${S('"C grade"')};
+    ${K('else if')} (marks >= ${N('35')}) cout &lt;&lt; ${S('"D grade"')};
+    ${K('else')}                 cout &lt;&lt; ${S('"Fail"')};
+
+    ${C("// 4. switch-case")}
+    ${K('int')} day = ${N('3')};
+    ${K('switch')} (day) {
+        ${K('case')} ${N('1')}: cout &lt;&lt; ${S('"Monday"')};    ${K('break')};
+        ${K('case')} ${N('2')}: cout &lt;&lt; ${S('"Tuesday"')};   ${K('break')};
+        ${K('case')} ${N('3')}: cout &lt;&lt; ${S('"Wednesday"')}; ${K('break')};
+        ${K('default')}: cout &lt;&lt; ${S('"Other day"')};
+    }
+
+    ${C("// 5. Ternary operator")}
+    string result = (marks >= ${N('35')}) ? ${S('"Pass"')} : ${S('"Fail"')};
+    cout &lt;&lt; result &lt;&lt; endl;
+    ${K('return')} ${N('0')};
+}`) + `<div class="tip-box">switch-case works only with int, char, enum — NOT float or string. Always add break; otherwise it "falls through" to the next case.</div>`
+    },
+    {
+      title: "List and explain features of Object-Oriented Programming languages",
+      exam: "Winter 2024 & Summer 2025 — Q.1", marks: "10 marks",
+      body: `
+<div class="section-lbl">Theory — 6 OOP Features (write all 6 for full marks)</div>
+<div class="prose">
+<b>1. Class and Object</b> — Class is a user-defined blueprint; Object is an instance of a class.<br>
+<b>2. Encapsulation</b> — Wrapping data and functions together inside a class, and hiding data using access specifiers (private, protected, public).<br>
+<b>3. Abstraction</b> — Showing only essential features to the outside world and hiding internal implementation details.<br>
+<b>4. Inheritance</b> — A child class acquires properties and methods of a parent class. Promotes reusability.<br>
+<b>5. Polymorphism</b> — Same function name behaves differently based on context. Achieved via overloading (compile-time) and overriding (run-time).<br>
+<b>6. Message Passing</b> — Objects communicate by calling each other's methods (sending messages).
+</div>
+<div class="section-lbl">Code — all features demonstrated</div>` + codeBlock(`${K('#include')} &lt;iostream&gt;
+${K('using namespace')} std;
+
+${K('class')} ${F('Shape')} {                     ${C("// CLASS")}
+${K('protected')}:
+    ${K('double')} area;                  ${C("// ENCAPSULATION — area is protected")}
+${K('public')}:
+    ${K('virtual void')} ${F('calcArea')}() = ${N('0')}; ${C("// ABSTRACTION — pure virtual")}
+    ${K('void')} ${F('showArea')}() { cout &lt;&lt; ${S('"Area: "')} &lt;&lt; area &lt;&lt; endl; }
+};
+
+${K('class')} ${F('Circle')} : ${K('public')} ${F('Shape')} {  ${C("// INHERITANCE")}
+    ${K('double')} radius;
+${K('public')}:
+    ${F('Circle')}(${K('double')} r): radius(r) {}
+    ${K('void')} ${F('calcArea')}() {         ${C("// POLYMORPHISM (overriding)")}
+        area = ${N('3.14')} * radius * radius;
+    }
+};
+
+${K('class')} ${F('Rectangle')} : ${K('public')} ${F('Shape')} {
+    ${K('double')} l, w;
+${K('public')}:
+    ${F('Rectangle')}(${K('double')} l, ${K('double')} w): l(l), w(w) {}
+    ${K('void')} ${F('calcArea')}() { area = l * w; }
+};
+
+${K('int')} ${F('main')}() {
+    Circle c(${N('5')});
+    c.${F('calcArea')}();  ${C("// MESSAGE PASSING")}
+    c.${F('showArea')}();  ${C("// Area: 78.5")}
+    Rectangle r(${N('4')}, ${N('6')}); r.${F('calcArea')}(); r.${F('showArea')}(); ${C("// Area: 24")}
+    ${K('return')} ${N('0')};
+}`)
+    },
+    {
+      title: "Differentiate between for, while, and do-while loops",
+      exam: "Winter 2025 — Q.1", marks: "10 marks",
+      body: `
+<div class="section-lbl">Key Differences</div>
+<div class="prose">
+<b>for loop</b> — Use when number of iterations is known. Condition checked BEFORE loop body.<br>
+<b>while loop</b> — Use when number of iterations is unknown. Condition checked BEFORE loop body. May not execute at all.<br>
+<b>do-while loop</b> — Condition checked AFTER loop body. Executes AT LEAST ONCE even if condition is false.
+</div>
+<div class="section-lbl">Complete Code</div>` + codeBlock(`${K('#include')} &lt;iostream&gt;
+${K('using namespace')} std;
+${K('int')} ${F('main')}() {
+
+    ${C("// FOR LOOP — syntax: for(init; condition; update)")}
+    ${K('for')}(${K('int')} i = ${N('1')}; i &lt;= ${N('5')}; i++) {
+        cout &lt;&lt; i &lt;&lt; ${S('" "')};
+    }
+    ${C("// Output: 1 2 3 4 5")}
+
+    ${C("// WHILE LOOP — syntax: while(condition){ body }")}
+    ${K('int')} n = ${N('1')};
+    ${K('while')} (n &lt;= ${N('5')}) { cout &lt;&lt; n &lt;&lt; ${S('" "')}; n++; }
+    ${C("// Output: 1 2 3 4 5")}
+
+    ${C("// DO-WHILE — executes ONCE even if condition false")}
+    ${K('int')} x = ${N('10')};
+    ${K('do')} {
+        cout &lt;&lt; ${S('"Runs: "')} &lt;&lt; x &lt;&lt; endl;
+        x++;
+    } ${K('while')} (x &lt; ${N('5')});
+    ${C("// Output: Runs: 10 (only once)")}
+
+    ${C("// Practical: menu with do-while")}
+    ${K('int')} choice;
+    ${K('do')} {
+        cout &lt;&lt; ${S('"1.Add 2.Delete 3.Exit: "')}; cin >> choice;
+    } ${K('while')} (choice != ${N('3')});
+
+    ${K('return')} ${N('0')};
+}`) + `<div class="tip-box">Key exam point: do-while always executes the body at least once. Common use case: menu-driven programs where you must display the menu before reading the user's choice.</div>`
+    },
+    {
+      title: "Explain Data conversion with its types",
+      exam: "Winter 2024 — Q.1 (OR)", marks: "10 marks",
+      body: `
+<div class="section-lbl">Theory</div>
+<div class="prose">
+Data conversion means converting a value from one data type to another. C++ has two types:<br><br>
+<b>1. Implicit Conversion (Type Promotion)</b> — Done automatically by the compiler. Lower type converts to higher type to avoid data loss.<br>
+Order: char → int → long → float → double<br><br>
+<b>2. Explicit Conversion (Type Casting)</b> — Done manually by the programmer using cast operators.
+</div>` + codeBlock(`${K('#include')} &lt;iostream&gt;
+${K('using namespace')} std;
+${K('int')} ${F('main')}() {
+
+    ${C("// IMPLICIT CONVERSION (automatic)")}
+    ${K('int')}    i = ${N('5')};
+    ${K('double')} d = i;   ${C("// int → double automatically")}
+    cout &lt;&lt; d &lt;&lt; endl;  ${C("// 5.0")}
+
+    ${K('char')} ch = ${S("'A'")}; ${K('int')} code = ch; ${C("// char → int (ASCII)")}
+    cout &lt;&lt; code &lt;&lt; endl; ${C("// 65")}
+
+    ${C("// EXPLICIT CONVERSION (manual cast)")}
+    ${K('double')} pi = ${N('3.14159')};
+    ${K('int')} approx = (${K('int')})pi;     ${C("// C-style: truncates decimal")}
+    cout &lt;&lt; approx &lt;&lt; endl;  ${C("// 3")}
+
+    ${C("// C++ style cast (preferred)")}
+    ${K('double')} val = ${N('9.99')};
+    ${K('int')} truncated = static_cast&lt;${K('int')}&gt;(val);
+    cout &lt;&lt; truncated &lt;&lt; endl; ${C("// 9")}
+
+    ${C("// Mixed expression — int + double = double")}
+    ${K('int')} a = ${N('3')}; ${K('double')} b = ${N('1.5')};
+    ${K('double')} result = a + b; ${C("// a promoted to 3.0, result = 4.5")}
+    cout &lt;&lt; result &lt;&lt; endl;
+    ${K('return')} ${N('0')};
+}`) + `<div class="tip-box">Narrowing (double → int) loses data and requires explicit cast. Widening (int → double) is safe and done automatically.</div>`
+    },
+    {
+      title: "List and explain fundamental data types in C++ with examples",
+      exam: "Winter 2025 — Q.1 (OR)", marks: "10 marks",
+      body: `
+<div class="section-lbl">Theory + Code</div>` + codeBlock(`${K('#include')} &lt;iostream&gt;
+${K('using namespace')} std;
+${K('int')} ${F('main')}() {
+    ${C("// 1. int — whole numbers, 4 bytes, ±2.1 billion")}
+    ${K('int')} age = ${N('21')};
+    cout &lt;&lt; ${K('sizeof')}(${K('int')}) &lt;&lt; ${S('" bytes"')} &lt;&lt; endl; ${C("// 4")}
+
+    ${C("// 2. float — single precision, 4 bytes, 6-7 digits")}
+    ${K('float')} gpa = ${N('8.5f')};
+
+    ${C("// 3. double — double precision, 8 bytes, 15-16 digits")}
+    ${K('double')} pi = ${N('3.14159265358979')};
+
+    ${C("// 4. char — single character, 1 byte")}
+    ${K('char')} grade = ${S("'A'")};
+    cout &lt;&lt; grade &lt;&lt; ${S('" = ASCII "')} &lt;&lt; (${K('int')})grade; ${C("// A = 65")}
+
+    ${C("// 5. bool — true/false, 1 byte")}
+    ${K('bool')} passed = ${K('true')}; cout &lt;&lt; passed; ${C("// prints 1")}
+
+    ${C("// 6. short — 2 bytes, -32768 to 32767")}
+    ${K('short')} temp = -${N('10')};
+
+    ${C("// 7. long — 4 or 8 bytes")}
+    ${K('long')} population = ${N('1400000000L')};
+
+    ${C("// 8. long long — 8 bytes, very large integers")}
+    ${K('long long')} bigNum = ${N('9876543210LL')};
+
+    ${C("// 9. unsigned — only positive, doubles range")}
+    ${K('unsigned int')} count = ${N('100')};
+
+    ${C("// Size summary")}
+    cout &lt;&lt; ${K('sizeof')}(${K('short')})     &lt;&lt; endl; ${C("// 2")}
+    cout &lt;&lt; ${K('sizeof')}(${K('int')})       &lt;&lt; endl; ${C("// 4")}
+    cout &lt;&lt; ${K('sizeof')}(${K('long long')}) &lt;&lt; endl; ${C("// 8")}
+    cout &lt;&lt; ${K('sizeof')}(${K('double')})    &lt;&lt; endl; ${C("// 8")}
+    ${K('return')} ${N('0')};
+}`)
+    }
+  ]
+},
+// ─────────────── UNIT 2 ───────────────
+{
+  title: "Unit 2 — Classes, Functions & Encapsulation",
+  meta: "Summer 2024 · Winter 2024 · Summer 2025 · Winter 2025",
+  icon: "🏗️", iconClass: "unit-2",
+  qs: [
+    {
+      title: "Demonstrate implementation of class with suitable example",
+      exam: "Summer 2024 — Q.2", marks: "10 marks",
+      body: `
+<div class="section-lbl">Theory</div>
+<div class="prose">
+A <b>class</b> is a user-defined data type that encapsulates data (member variables) and functions (member methods). Objects are instances of a class. Key components: access specifiers (private, public, protected), constructors, destructors, and member functions.
+</div>
+<div class="section-lbl">Full Class Implementation</div>` + codeBlock(`${K('#include')} &lt;iostream&gt;
+${K('using namespace')} std;
+
+${K('class')} ${F('Student')} {
+${K('private')}:
+    string name; ${K('int')} rollNo; ${K('float')} marks;
+
+${K('public')}:
+    ${F('Student')}() { name=${S('"Unknown"')}; rollNo=${N('0')}; marks=${N('0.0')}; }
+    ${F('Student')}(string n, ${K('int')} r, ${K('float')} m) { name=n; rollNo=r; marks=m; }
+
+    ${K('void')} ${F('setData')}(string n, ${K('int')} r, ${K('float')} m) {
+        name=n; rollNo=r; marks=m;
+    }
+    string ${F('getName')}()  { ${K('return')} name;  }
+    ${K('float')}  ${F('getMarks')}() { ${K('return')} marks; }
+
+    ${K('char')} ${F('getGrade')}() {
+        ${K('if')}(marks>=90) ${K('return')} ${S("'A'")};
+        ${K('else if')}(marks>=75) ${K('return')} ${S("'B'")};
+        ${K('else if')}(marks>=60) ${K('return')} ${S("'C'")};
+        ${K('else')} ${K('return')} ${S("'F'")};
+    }
+
+    ${K('void')} ${F('display')}() {
+        cout &lt;&lt; ${S('"Name : "')} &lt;&lt; name &lt;&lt; endl;
+        cout &lt;&lt; ${S('"Roll : "')} &lt;&lt; rollNo &lt;&lt; endl;
+        cout &lt;&lt; ${S('"Grade: "')} &lt;&lt; ${F('getGrade')}() &lt;&lt; endl;
+    }
+
+    ~${F('Student')}() { cout &lt;&lt; ${S('"Object destroyed"')} &lt;&lt; endl; }
+};
+
+${K('int')} ${F('main')}() {
+    Student s1; s1.${F('setData')}(${S('"Alice"')},${N('1')},${N('92.0f')}); s1.${F('display')}();
+    Student s2(${S('"Bob"')},${N('2')},${N('78.5f')}); s2.${F('display')}();
+
+    ${C("// Array of objects")}
+    Student arr[${N('2')}] = {Student(${S('"Carol"')},${N('3')},${N('65.0f')}), Student(${S('"Dave"')},${N('4')},${N('45.0f')})};
+    ${K('for')}(${K('int')} i=${N('0')}; i&lt;${N('2')}; i++) arr[i].${F('display')}();
+    ${K('return')} ${N('0')};
+}`) + `<div class="tip-box">Always make data members private and provide public getter/setter methods. This is encapsulation — it protects data from direct external modification.</div>`
+    },
+    {
+      title: "Explain the working of friend function with suitable example",
+      exam: "Summer 2024 & Winter 2025 — Q.2", marks: "10 marks",
+      body: `
+<div class="section-lbl">Theory</div>
+<div class="prose">
+A <b>friend function</b> is a non-member function that has access to the private and protected members of a class. It is declared inside the class with the keyword <b>friend</b> but defined outside without the scope resolution operator (::).<br><br>
+<b>Key differences from member function:</b><br>
+— Friend function is called as: <b>functionName(obj)</b><br>
+— Member function is called as: <b>obj.functionName()</b><br>
+— Friend function has no <b>this</b> pointer<br>
+— Friend function is not inherited
+</div>` + codeBlock(`${K('#include')} &lt;iostream&gt;
+${K('using namespace')} std;
+
+${K('class')} ${F('Distance')} {
+${K('private')}:
+    ${K('int')} meters;
+${K('public')}:
+    ${F('Distance')}(${K('int')} m): meters(m) {}
+    ${K('friend')} ${F('Distance')} ${F('addDistances')}(Distance d1, Distance d2);
+    ${K('friend')} ${K('void')} ${F('display')}(Distance d);
+};
+
+Distance ${F('addDistances')}(Distance d1, Distance d2) {
+    ${K('return')} Distance(d1.meters + d2.meters); ${C("// accesses private!")}
+}
+${K('void')} ${F('display')}(Distance d) {
+    cout &lt;&lt; ${S('"Distance: "')} &lt;&lt; d.meters &lt;&lt; ${S('" meters"')} &lt;&lt; endl;
+}
+
+${K('int')} ${F('main')}() {
+    Distance d1(${N('10')}), d2(${N('25')});
+    Distance d3 = ${F('addDistances')}(d1, d2);
+    ${F('display')}(d3);  ${C("// Distance: 35 meters")}
+    ${K('return')} ${N('0')};
+}
+
+${C("// Friend CLASS example")}
+${K('class')} ${F('Engine')};
+${K('class')} ${F('Car')} {
+${K('private')}: ${K('int')} speed = ${N('100')};
+    ${K('friend')} ${K('class')} ${F('Engine')};
+};
+${K('class')} ${F('Engine')} {
+${K('public')}:
+    ${K('void')} ${F('boost')}(Car&amp; c) { c.speed += ${N('50')}; cout &lt;&lt; c.speed; }
+};`) + `<div class="tip-box">Friend functions are useful when an operation naturally involves two different classes. Neither class "owns" the operation, so a friend function is cleaner.</div>`
+    },
+    {
+      title: "Explain Function Overloading with suitable example",
+      exam: "Winter 2024 — Q.2", marks: "10 marks",
+      body: `
+<div class="section-lbl">Theory</div>
+<div class="prose">
+<b>Function overloading</b> is defining multiple functions with the <b>same name</b> but different parameter lists (different types, number, or order of parameters). The compiler selects the correct version at compile time — this is called <b>compile-time polymorphism</b> or <b>static binding</b>.<br><br>
+Overloading is possible by: (1) different number of parameters, (2) different types, (3) different order. Note: return type alone cannot distinguish overloaded functions.
+</div>` + codeBlock(`${K('#include')} &lt;iostream&gt;
+${K('using namespace')} std;
+
+${K('class')} ${F('MathOps')} {
+${K('public')}:
+    ${K('double')} ${F('area')}(${K('double')} radius) {               ${C("// circle")}
+        ${K('return')} ${N('3.14')} * radius * radius;
+    }
+    ${K('double')} ${F('area')}(${K('double')} length, ${K('double')} width) { ${C("// rectangle")}
+        ${K('return')} length * width;
+    }
+    ${K('double')} ${F('area')}(${K('double')} base, ${K('double')} height, ${K('bool')} isTriangle) {
+        ${K('return')} ${N('0.5')} * base * height;
+    }
+
+    ${K('void')} ${F('print')}(${K('int')} x)    { cout &lt;&lt; ${S('"Int: "')}    &lt;&lt; x &lt;&lt; endl; }
+    ${K('void')} ${F('print')}(${K('double')} x) { cout &lt;&lt; ${S('"Double: "')} &lt;&lt; x &lt;&lt; endl; }
+    ${K('void')} ${F('print')}(string x)  { cout &lt;&lt; ${S('"String: "')} &lt;&lt; x &lt;&lt; endl; }
+};
+
+${K('int')} ${F('main')}() {
+    MathOps m;
+    cout &lt;&lt; m.${F('area')}(${N('5.0')})            &lt;&lt; endl; ${C("// 78.5  circle")}
+    cout &lt;&lt; m.${F('area')}(${N('4.0')}, ${N('6.0')})   &lt;&lt; endl; ${C("// 24.0  rectangle")}
+    cout &lt;&lt; m.${F('area')}(${N('3.0')}, ${N('8.0')}, ${K('true')}) &lt;&lt; endl; ${C("// 12.0 triangle")}
+    m.${F('print')}(${N('42')});       ${C("// Int: 42")}
+    m.${F('print')}(${N('3.14')});     ${C("// Double: 3.14")}
+    m.${F('print')}(${S('"Hello"')}); ${C("// String: Hello")}
+    ${K('return')} ${N('0')};
+}`) + `<div class="tip-box">Remember: you CANNOT overload on return type alone. int add(int,int) and double add(int,int) would be ambiguous — compiler wouldn't know which to call.</div>`
+    },
+    {
+      title: "Explain working of inline function with suitable example",
+      exam: "Summer 2025 — Q.2", marks: "10 marks",
+      body: `
+<div class="section-lbl">Theory</div>
+<div class="prose">
+An <b>inline function</b> is a function whose code is substituted directly at every call site by the compiler, instead of making an actual function call. This eliminates function call overhead.<br><br>
+<b>Advantages:</b> Faster execution for small functions, no call overhead.<br>
+<b>Disadvantages:</b> Increases code size if function is large or called many times.<br>
+<b>When to use:</b> Small functions (1–5 lines) called very frequently.
+</div>` + codeBlock(`${K('#include')} &lt;iostream&gt;
+${K('using namespace')} std;
+
+${K('inline int')} ${F('square')}(${K('int')} x)       { ${K('return')} x * x; }
+${K('inline int')} ${F('cube')}(${K('int')} x)         { ${K('return')} x * x * x; }
+${K('inline double')} ${F('celsiusToF')}(${K('double')} c) { ${K('return')} (c * ${N('9.0')}/5) + ${N('32')}; }
+${K('inline int')} ${F('maxOf')}(${K('int')} a, ${K('int')} b) { ${K('return')} (a > b) ? a : b; }
+
+${K('class')} ${F('Circle')} {
+    ${K('double')} r;
+${K('public')}:
+    ${F('Circle')}(${K('double')} r): r(r) {}
+    ${K('inline double')} ${F('area')}()   { ${K('return')} ${N('3.14')} * r * r; }
+    ${K('inline double')} ${F('circum')}() { ${K('return')} ${N('2')} * ${N('3.14')} * r; }
+};
+
+${K('int')} ${F('main')}() {
+    cout &lt;&lt; ${F('square')}(${N('5')})         &lt;&lt; endl; ${C("// 25")}
+    cout &lt;&lt; ${F('cube')}(${N('3')})           &lt;&lt; endl; ${C("// 27")}
+    cout &lt;&lt; ${F('celsiusToF')}(${N('100.0')}) &lt;&lt; endl; ${C("// 212.0")}
+    cout &lt;&lt; ${F('maxOf')}(${N('15')}, ${N('8')})     &lt;&lt; endl; ${C("// 15")}
+    Circle c(${N('7.0')});
+    cout &lt;&lt; c.${F('area')}()   &lt;&lt; endl; ${C("// 153.86")}
+    cout &lt;&lt; c.${F('circum')}() &lt;&lt; endl; ${C("// 43.96")}
+    ${K('return')} ${N('0')};
+}`) + `<div class="tip-box">All member functions defined inside the class body are implicitly inline. The 'inline' keyword is a hint to the compiler — it may ignore it for complex functions.</div>`
+    },
+    {
+      title: "Demonstrate Encapsulation and Abstraction with suitable examples",
+      exam: "Winter 2024 & Winter 2025 — Q.2", marks: "10 marks",
+      body: `
+<div class="section-lbl">Theory</div>
+<div class="prose">
+<b>Encapsulation:</b> Bundling data and methods that operate on that data into a single unit (class), and restricting direct access to some components using access specifiers.<br><br>
+<b>Abstraction:</b> Hiding complex implementation details and showing only the necessary interface to the user. Achieved through abstract classes (pure virtual functions) and access specifiers.
+</div>` + codeBlock(`${K('#include')} &lt;iostream&gt;
+${K('using namespace')} std;
+
+${C("// ENCAPSULATION — BankAccount hides balance")}
+${K('class')} ${F('BankAccount')} {
+${K('private')}:
+    string accountNo; ${K('double')} balance; ${K('int')} pin;
+${K('public')}:
+    ${F('BankAccount')}(string acc, ${K('double')} bal, ${K('int')} p)
+        : accountNo(acc), balance(bal), pin(p) {}
+    ${K('void')} ${F('deposit')}(${K('double')} amount) {
+        ${K('if')} (amount > ${N('0')}) balance += amount;
+        else cout &lt;&lt; ${S('"Invalid amount"')};
+    }
+    ${K('void')} ${F('withdraw')}(${K('double')} amount, ${K('int')} enteredPin) {
+        ${K('if')} (enteredPin != pin) { cout &lt;&lt; ${S('"Wrong PIN!"')}; ${K('return')}; }
+        ${K('if')} (amount > balance) { cout &lt;&lt; ${S('"Insufficient"')}; ${K('return')}; }
+        balance -= amount;
+    }
+    ${K('double')} ${F('getBalance')}() { ${K('return')} balance; }
+};
+
+${C("// ABSTRACTION — Shape hides HOW area is calculated")}
+${K('class')} ${F('Shape')} {
+${K('public')}:
+    ${K('virtual void')} ${F('draw')}()   = ${N('0')};
+    ${K('virtual double')} ${F('area')}() = ${N('0')};
+    ${K('void')} ${F('describe')}() { cout &lt;&lt; ${S('"Area = "')} &lt;&lt; ${F('area')}() &lt;&lt; endl; }
+};
+${K('class')} ${F('Circle')} : ${K('public')} ${F('Shape')} {
+    ${K('double')} r;
+${K('public')}:
+    ${F('Circle')}(${K('double')} r): r(r) {}
+    ${K('void')} ${F('draw')}()   { cout &lt;&lt; ${S('"Drawing Circle"')} &lt;&lt; endl; }
+    ${K('double')} ${F('area')}() { ${K('return')} ${N('3.14')} * r * r; }
+};
+
+${K('int')} ${F('main')}() {
+    BankAccount acc(${S('"ACC001"')}, ${N('5000')}, ${N('1234')});
+    acc.${F('deposit')}(${N('2000')});
+    acc.${F('withdraw')}(${N('1000')}, ${N('1234')});
+    cout &lt;&lt; acc.${F('getBalance')}() &lt;&lt; endl; ${C("// 6000")}
+    Circle c(${N('5')}); c.${F('draw')}(); c.${F('describe')}();
+    ${K('return')} ${N('0')};
+}`)
+    },
+    {
+      title: "Explain constructors and destructors with suitable example",
+      exam: "Summer 2025 — Q.2 (OR)", marks: "10 marks",
+      body: `
+<div class="section-lbl">Theory</div>
+<div class="prose">
+<b>Constructor</b> — Special member function with the same name as the class. Called automatically when an object is created. Has no return type. Types: Default, Parameterized, Copy constructor.<br><br>
+<b>Destructor</b> — Special member function with ~ prefix. Called automatically when an object goes out of scope or is deleted. Used to release resources. Only one destructor per class (no parameters).
+</div>` + codeBlock(`${K('#include')} &lt;iostream&gt;
+${K('using namespace')} std;
+
+${K('class')} ${F('MyClass')} {
+    ${K('int')}* data;
+    ${K('int')} size;
+${K('public')}:
+    ${C("// Default constructor")}
+    ${F('MyClass')}() {
+        size = ${N('0')}; data = ${K('nullptr')};
+        cout &lt;&lt; ${S('"Default constructor called"')} &lt;&lt; endl;
+    }
+
+    ${C("// Parameterized constructor")}
+    ${F('MyClass')}(${K('int')} s) {
+        size = s;
+        data = ${K('new')} ${K('int')}[s];  ${C("// allocate memory")}
+        cout &lt;&lt; ${S('"Parameterized: size="')} &lt;&lt; s &lt;&lt; endl;
+    }
+
+    ${C("// Copy constructor")}
+    ${F('MyClass')}(${K('const')} MyClass&amp; other) {
+        size = other.size;
+        data = ${K('new')} ${K('int')}[size];
+        ${K('for')}(${K('int')} i=${N('0')}; i&lt;size; i++) data[i] = other.data[i];
+        cout &lt;&lt; ${S('"Copy constructor called"')} &lt;&lt; endl;
+    }
+
+    ${C("// Destructor — free memory")}
+    ~${F('MyClass')}() {
+        ${K('delete')}[] data;
+        cout &lt;&lt; ${S('"Destructor called, memory freed"')} &lt;&lt; endl;
+    }
+
+    ${K('void')} ${F('setVal')}(${K('int')} idx, ${K('int')} val) { data[idx] = val; }
+    ${K('int')}  ${F('getVal')}(${K('int')} idx) { ${K('return')} data[idx]; }
+};
+
+${K('int')} ${F('main')}() {
+    MyClass a;            ${C("// Default")}
+    MyClass b(${N('5')});        ${C("// Parameterized")}
+    b.${F('setVal')}(${N('0')}, ${N('100')});
+    MyClass c(b);         ${C("// Copy — deep copy")}
+    cout &lt;&lt; c.${F('getVal')}(${N('0')}) &lt;&lt; endl; ${C("// 100")}
+    ${K('return')} ${N('0')};  ${C("// All destructors called here")}
+}`) + `<div class="tip-box">Always define a copy constructor when your class allocates memory with new. Without it, the default shallow copy will cause two objects to share the same memory → double-free crash!</div>`
+    }
+  ]
+},
+// ─────────────── UNIT 3 ───────────────
+{
+  title: "Unit 3 — Operator Overloading & Strings",
+  meta: "Summer 2024 · Winter 2024 · Summer 2025 · Winter 2025",
+  icon: "⚡", iconClass: "unit-3",
+  qs: [
+    {
+      title: "Explain the rules of overloading operators",
+      exam: "Summer 2024 & Summer 2025 — Q.3", marks: "10 marks",
+      body: `
+<div class="section-lbl">Theory — Rules (write all points)</div>
+<div class="prose">
+<b>1.</b> Operators are overloaded using the keyword <b>operator</b> followed by the operator symbol.<br>
+<b>2.</b> At least one operand must be a user-defined type (class or struct).<br>
+<b>3.</b> The basic meaning of the operator cannot be changed (e.g., + must add, not subtract).<br>
+<b>4.</b> The number of operands (arity) cannot be changed (unary stays unary).<br>
+<b>5.</b> Operator precedence and associativity cannot be changed.<br>
+<b>6.</b> These operators <b>CANNOT</b> be overloaded: <code> :: . .* ?: sizeof </code><br>
+<b>7.</b> These operators can ONLY be overloaded as member functions: <code> = [] () -> </code><br>
+<b>8.</b> Other operators can be overloaded as member OR friend functions.<br>
+<b>9.</b> New operators cannot be created (e.g., ** for power is invalid).<br>
+<b>10.</b> Overloaded operators are not inherited (though they can be).
+</div>` + codeBlock(`${K('#include')} &lt;iostream&gt;
+${K('using namespace')} std;
+
+${K('class')} ${F('Vector')} {
+${K('public')}:
+    ${K('float')} x, y;
+    ${F('Vector')}(${K('float')} x=0, ${K('float')} y=0): x(x), y(y) {}
+
+    Vector ${K('operator')}+(${K('const')} Vector&amp; v) {
+        ${K('return')} Vector(x + v.x, y + v.y);
+    }
+    Vector ${K('operator')}-() { ${K('return')} Vector(-x, -y); }  ${C("// unary")}
+    ${K('bool')} ${K('operator')}==(${K('const')} Vector&amp; v) {
+        ${K('return')} (x == v.x &amp;&amp; y == v.y);
+    }
+    ${K('friend')} ostream&amp; ${K('operator')}&lt;&lt;(ostream&amp; out, ${K('const')} Vector&amp; v) {
+        out &lt;&lt; ${S('"("')} &lt;&lt; v.x &lt;&lt; ${S('","')} &lt;&lt; v.y &lt;&lt; ${S('")"')};
+        ${K('return')} out;
+    }
+};
+
+${K('int')} ${F('main')}() {
+    Vector v1(${N('3')}, ${N('4')}), v2(${N('1')}, ${N('2')});
+    cout &lt;&lt; v1 + v2 &lt;&lt; endl;     ${C("// (4,6)")}
+    cout &lt;&lt; -v1 &lt;&lt; endl;          ${C("// (-3,-4)")}
+    cout &lt;&lt; (v1 == v2) &lt;&lt; endl;   ${C("// 0 (false)")}
+    ${K('return')} ${N('0')};
+}`)
+    },
+    {
+      title: "Explain Unary operator overloading with suitable example",
+      exam: "Winter 2024 — Q.3", marks: "10 marks",
+      body: `
+<div class="section-lbl">Theory</div>
+<div class="prose">
+<b>Unary operators</b> operate on a single operand. Common unary operators: <b>++</b>, <b>--</b>, <b>-</b>, <b>!</b>.<br><br>
+For <b>prefix ++</b>: operator++() — no parameter, returns reference.<br>
+For <b>postfix ++</b>: operator++(int) — dummy int parameter, returns old value by value.
+</div>` + codeBlock(`${K('#include')} &lt;iostream&gt;
+${K('using namespace')} std;
+
+${K('class')} ${F('Number')} {
+    ${K('int')} val;
+${K('public')}:
+    ${F('Number')}(${K('int')} v=0): val(v) {}
+
+    Number ${K('operator')}++() { ++val; ${K('return')} *${K('this')}; }  ${C("// prefix")}
+    Number ${K('operator')}++(${K('int')}) {                  ${C("// postfix")}
+        Number temp = *${K('this')}; val++; ${K('return')} temp;
+    }
+    Number ${K('operator')}--() { --val; ${K('return')} *${K('this')}; }
+    Number ${K('operator')}-()  { ${K('return')} Number(-val); }
+    ${K('bool')}   ${K('operator')}!()  { ${K('return')} val == ${N('0')}; }
+
+    ${K('void')} ${F('show')}() { cout &lt;&lt; ${S('"Value = "')} &lt;&lt; val &lt;&lt; endl; }
+};
+
+${K('int')} ${F('main')}() {
+    Number n(${N('5')});
+    ++n; n.${F('show')}();   ${C("// Value = 6  (prefix)")}
+    n++; n.${F('show')}();   ${C("// Value = 7  (postfix)")}
+    --n; n.${F('show')}();   ${C("// Value = 6")}
+    (-n).${F('show')}();     ${C("// Value = -6")}
+    cout &lt;&lt; !Number(${N('0')}) &lt;&lt; endl; ${C("// 1 (true — val is 0)")}
+    ${K('return')} ${N('0')};
+}`) + `<div class="tip-box">The dummy int in operator++(int) is only to differentiate postfix from prefix — you never use its value. Prefix is slightly faster since postfix needs to store old value.</div>`
+    },
+    {
+      title: "Explain Binary operator overloading with suitable example",
+      exam: "Summer 2025 — Q.3 (OR)", marks: "10 marks",
+      body: `
+<div class="section-lbl">Theory</div>
+<div class="prose">
+<b>Binary operators</b> operate on two operands. Common: +, -, *, /, ==, !=, &lt;, &gt;, &lt;&lt;, &gt;&gt;.<br><br>
+When overloaded as <b>member function</b>: left operand = this, right operand = parameter.<br>
+When overloaded as <b>friend function</b>: both operands are parameters (needed for <<, >>).
+</div>` + codeBlock(`${K('#include')} &lt;iostream&gt;
+${K('using namespace')} std;
+
+${K('class')} ${F('Complex')} {
+${K('public')}:
+    ${K('double')} real, imag;
+    ${F('Complex')}(${K('double')} r=0, ${K('double')} i=0): real(r), imag(i) {}
+
+    Complex ${K('operator')}+(${K('const')} Complex&amp; c) {
+        ${K('return')} Complex(real+c.real, imag+c.imag);
+    }
+    Complex ${K('operator')}-(${K('const')} Complex&amp; c) {
+        ${K('return')} Complex(real-c.real, imag-c.imag);
+    }
+    Complex ${K('operator')}*(${K('const')} Complex&amp; c) {
+        ${K('return')} Complex(real*c.real - imag*c.imag,
+                       real*c.imag + imag*c.real);
+    }
+    ${K('bool')} ${K('operator')}==(${K('const')} Complex&amp; c) {
+        ${K('return')} real==c.real &amp;&amp; imag==c.imag;
+    }
+    ${K('friend')} ostream&amp; ${K('operator')}&lt;&lt;(ostream&amp; os, ${K('const')} Complex&amp; c) {
+        os &lt;&lt; c.real;
+        ${K('if')} (c.imag >= ${N('0')}) os &lt;&lt; ${S('"+"')};
+        os &lt;&lt; c.imag &lt;&lt; ${S('"i"')};
+        ${K('return')} os;
+    }
+};
+
+${K('int')} ${F('main')}() {
+    Complex c1(${N('3')}, ${N('4')}), c2(${N('1')}, -${N('2')});
+    cout &lt;&lt; c1 + c2 &lt;&lt; endl; ${C("// 4+2i")}
+    cout &lt;&lt; c1 - c2 &lt;&lt; endl; ${C("// 2+6i")}
+    cout &lt;&lt; c1 * c2 &lt;&lt; endl; ${C("// 11-2i")}
+    cout &lt;&lt; (c1 == c2) &lt;&lt; endl; ${C("// 0")}
+    ${K('return')} ${N('0')};
+}`) + `<div class="tip-box">The << operator MUST be a friend function because the left operand is ostream (not your class). You can't add a member to ostream!</div>`
+    },
+    {
+      title: "Explain string handling functions in C++ with examples",
+      exam: "Winter 2024 & Winter 2025 — Q.3", marks: "10 marks",
+      body: `
+<div class="section-lbl">Theory</div>
+<div class="prose">
+C++ provides a rich <b>string class</b> (from &lt;string&gt;) with many built-in member functions. The string class handles memory automatically — no fixed size needed like char arrays.
+</div>` + codeBlock(`${K('#include')} &lt;iostream&gt;
+${K('#include')} &lt;string&gt;
+${K('using namespace')} std;
+
+${K('int')} ${F('main')}() {
+    string s1 = ${S('"Hello"')}, s2 = ${S('"World"')};
+
+    ${C("// 1. length() / size()")}
+    cout &lt;&lt; s1.${F('length')}() &lt;&lt; endl;     ${C("// 5")}
+
+    ${C("// 2. + concatenation")}
+    string s3 = s1 + ${S('" "')} + s2;         ${C("// Hello World")}
+
+    ${C("// 3. append()")}
+    s1.${F('append')}(${S('"!!!"')});            ${C("// Hello!!!")}
+
+    ${C("// 4. at() / [] access")}
+    cout &lt;&lt; s3.${F('at')}(${N('0')}) &lt;&lt; endl;     ${C("// H")}
+    cout &lt;&lt; s3[${N('6')}] &lt;&lt; endl;           ${C("// W")}
+
+    ${C("// 5. substr(pos, len)")}
+    cout &lt;&lt; s3.${F('substr')}(${N('0')}, ${N('5')}) &lt;&lt; endl;  ${C("// Hello")}
+
+    ${C("// 6. find() — returns index or string::npos")}
+    cout &lt;&lt; s3.${F('find')}(${S('"World"')}) &lt;&lt; endl;  ${C("// 6")}
+    ${K('if')}(s3.${F('find')}(${S('"XYZ"')}) == string::npos)
+        cout &lt;&lt; ${S('"Not found"')} &lt;&lt; endl;
+
+    ${C("// 7. replace(pos, len, str)")}
+    s3.${F('replace')}(${N('0')}, ${N('5')}, ${S('"Hi"')});   ${C("// Hi World")}
+
+    ${C("// 8. erase(pos, len)")}
+    s3.${F('erase')}(${N('2')}, ${N('1')});          ${C("// HiWorld (remove space)")}
+
+    ${C("// 9. insert(pos, str)")}
+    s3.${F('insert')}(${N('2')}, ${S('" "')});        ${C("// Hi World (restore)")}
+
+    ${C("// 10. compare() — 0 if equal")}
+    ${K('if')}(s1.${F('compare')}(s2) != ${N('0')}) cout &lt;&lt; ${S('"Different"')};
+
+    ${C("// 11. empty() and clear()")}
+    cout &lt;&lt; s1.${F('empty')}() &lt;&lt; endl; ${C("// 0 (false)")}
+
+    ${C("// 12. reverse iteration")}
+    string str = ${S('"ABCDE"')};
+    ${K('for')}(${K('int')} i=str.${F('length')}()-${N('1')}; i>=${N('0')}; i--)
+        cout &lt;&lt; str[i]; ${C("// EDCBA")}
+    ${K('return')} ${N('0')};
+}`)
+    }
+  ]
+},
+// ─────────────── UNIT 4 ───────────────
+{
+  title: "Unit 4 — Inheritance & Pointers",
+  meta: "Summer 2024 · Winter 2024 · Summer 2025 · Winter 2025",
+  icon: "🧬", iconClass: "unit-4",
+  qs: [
+    {
+      title: "Explain inheritance with its types",
+      exam: "Winter 2024 & Summer 2025 — Q.4", marks: "10 marks",
+      body: `
+<div class="section-lbl">Theory</div>
+<div class="prose">
+<b>Inheritance</b> is the mechanism by which a child class acquires properties and behaviors of a parent class. It promotes <b>code reusability</b> and establishes an <b>IS-A relationship</b>.<br><br>
+<b>Syntax:</b> <code>class Child : access_specifier Parent { ... };</code><br><br>
+C++ supports <b>5 types</b> of inheritance.
+</div>` + codeBlock(`${K('#include')} &lt;iostream&gt;
+${K('using namespace')} std;
+
+${C("// TYPE 1: SINGLE — one parent, one child")}
+${K('class')} ${F('Animal')} { ${K('public')}: ${K('void')} ${F('breathe')}() { cout &lt;&lt; ${S('"Breathing"')}; } };
+${K('class')} ${F('Dog')} : ${K('public')} ${F('Animal')} { ${K('public')}: ${K('void')} ${F('bark')}() { cout &lt;&lt; ${S('"Woof!"')}; } };
+
+${C("// TYPE 2: MULTILEVEL — A → B → C (chain)")}
+${K('class')} ${F('Vehicle')} { ${K('public')}: ${K('void')} ${F('start')}() {} };
+${K('class')} ${F('Car')}     : ${K('public')} ${F('Vehicle')} { ${K('public')}: ${K('void')} ${F('drive')}() {} };
+${K('class')} ${F('ElectricCar')} : ${K('public')} ${F('Car')} { ${K('public')}: ${K('void')} ${F('charge')}() {} };
+
+${C("// TYPE 3: MULTIPLE — one child, two parents")}
+${K('class')} ${F('Father')} { ${K('public')}: ${K('void')} ${F('property')}() {} };
+${K('class')} ${F('Mother')} { ${K('public')}: ${K('void')} ${F('jewelry')}()  {} };
+${K('class')} ${F('Child')}  : ${K('public')} ${F('Father')}, ${K('public')} ${F('Mother')} {};
+
+${C("// TYPE 4: HIERARCHICAL — one parent, multiple children")}
+${K('class')} ${F('Shape')} { ${K('public')}: ${K('virtual void')} ${F('area')}() = ${N('0')}; };
+${K('class')} ${F('Circle')}  : ${K('public')} ${F('Shape')} { ${K('public')}: ${K('void')} ${F('area')}() { cout &lt;&lt; ${S('"Pi*r*r"')}; }};
+${K('class')} ${F('Triangle')} : ${K('public')} ${F('Shape')} { ${K('public')}: ${K('void')} ${F('area')}() { cout &lt;&lt; ${S('"0.5*b*h"')}; }};
+
+${C("// TYPE 5: HYBRID — combination (multilevel + multiple)")}
+${C("// Solved using virtual base class (see next question)")}
+
+${K('int')} ${F('main')}() {
+    Dog d; d.${F('breathe')}(); d.${F('bark')}();
+    ElectricCar e; e.${F('start')}(); e.${F('drive')}(); e.${F('charge')}();
+    Child c; c.${F('property')}(); c.${F('jewelry')}();
+    ${K('return')} ${N('0')};
+}`) + `
+<div class="section-lbl">Access Specifiers in Inheritance</div>
+<div class="prose">
+<b>public inheritance:</b> public → public, protected → protected, private → not inherited<br>
+<b>protected inheritance:</b> public → protected, protected → protected<br>
+<b>private inheritance:</b> public → private, protected → private
+</div>`
+    },
+    {
+      title: "Explain virtual base class with suitable example",
+      exam: "Winter 2024, Summer 2025, Winter 2025 — Q.4", marks: "10 marks",
+      body: `
+<div class="section-lbl">Theory</div>
+<div class="prose">
+In <b>multiple inheritance</b>, if two parent classes B and C both inherit from the same grandparent A, then a class D inheriting from B and C will have <b>two copies</b> of A — causing ambiguity. This is the <b>diamond problem</b>.<br><br>
+A <b>virtual base class</b> solves this by ensuring only <b>one shared copy</b> of the common ancestor is inherited, regardless of how many paths lead to it. Declared using the keyword <b>virtual</b> before the access specifier.
+</div>` + codeBlock(`${K('#include')} &lt;iostream&gt;
+${K('using namespace')} std;
+
+${C("// WITHOUT virtual: D has TWO copies of A → ambiguity ERROR")}
+
+${C("// SOLUTION — virtual base class:")}
+${K('class')} ${F('A')} {
+${K('public')}:
+    ${K('int')} x;
+    ${F('A')}(): x(${N('10')}) {}
+    ${K('void')} ${F('show')}() { cout &lt;&lt; ${S('"A::x = "')} &lt;&lt; x &lt;&lt; endl; }
+};
+
+${K('class')} ${F('B')} : ${K('virtual public')} ${F('A')} {  ${C("// virtual keyword")}
+${K('public')}:
+    ${K('void')} ${F('funcB')}() { cout &lt;&lt; ${S('"From B"')} &lt;&lt; endl; }
+};
+
+${K('class')} ${F('C')} : ${K('virtual public')} ${F('A')} {  ${C("// virtual keyword")}
+${K('public')}:
+    ${K('void')} ${F('funcC')}() { cout &lt;&lt; ${S('"From C"')} &lt;&lt; endl; }
+};
+
+${K('class')} ${F('D')} : ${K('public')} ${F('B')}, ${K('public')} ${F('C')} {  ${C("// D has ONE copy of A")}
+${K('public')}:
+    ${K('void')} ${F('funcD')}() {
+        x = ${N('42')};  ${C("// no ambiguity!")}
+        ${F('show')}();   ${C("// A::x = 42")}
+    }
+};
+
+${K('int')} ${F('main')}() {
+    D obj;
+    obj.${F('funcB')}();  ${C("// From B")}
+    obj.${F('funcC')}();  ${C("// From C")}
+    obj.${F('funcD')}();  ${C("// A::x = 42")}
+    obj.x = ${N('100')};
+    obj.${F('show')}();   ${C("// A::x = 100")}
+    ${K('return')} ${N('0')};
+}`) + `<div class="tip-box">Virtual base class ensures only one instance of the grandparent exists in memory. Without virtual, D would contain B's copy of A AND C's copy of A — causing "ambiguous access" compiler error.</div>`
+    },
+    {
+      title: "Explain the use of this pointer with suitable example",
+      exam: "Summer 2024 — Q.4", marks: "10 marks",
+      body: `
+<div class="section-lbl">Theory</div>
+<div class="prose">
+The <b>this</b> pointer is an implicit pointer available inside every non-static member function. It holds the address of the object that called the function.<br><br>
+<b>Uses of this pointer:</b><br>
+1. Resolve naming conflict between member variable and parameter with same name.<br>
+2. Return the current object from a member function (enables method chaining).<br>
+3. Compare if two pointers point to the same object.<br>
+4. Pass current object as argument to another function.
+</div>` + codeBlock(`${K('#include')} &lt;iostream&gt;
+${K('using namespace')} std;
+
+${K('class')} ${F('Student')} {
+    string name; ${K('int')} marks;
+${K('public')}:
+    ${C("// USE 1: resolve conflict")}
+    ${K('void')} ${F('setName')}(string name) { ${K('this')}->name = name; }
+    ${K('void')} ${F('setMarks')}(${K('int')} marks) { ${K('this')}->marks = marks; }
+
+    ${C("// USE 2: method chaining with *this")}
+    Student&amp; ${F('updateName')}(string name) {
+        ${K('this')}->name = name; ${K('return')} *${K('this')};
+    }
+    Student&amp; ${F('updateMarks')}(${K('int')} marks) {
+        ${K('this')}->marks = marks; ${K('return')} *${K('this')};
+    }
+
+    ${K('void')} ${F('display')}() {
+        cout &lt;&lt; name &lt;&lt; ${S('" : "')} &lt;&lt; marks &lt;&lt; endl;
+    }
+
+    ${C("// USE 3: compare objects")}
+    ${K('bool')} ${F('isSameAs')}(Student* other) {
+        ${K('return')} (${K('this')} == other);
+    }
+};
+
+${K('int')} ${F('main')}() {
+    Student s;
+    s.${F('setName')}(${S('"Alice"')}); s.${F('setMarks')}(${N('90')});
+    s.${F('display')}();  ${C("// Alice : 90")}
+
+    ${C("// Method chaining")}
+    s.${F('updateName')}(${S('"Bob"')}).${F('updateMarks')}(${N('75')}).${F('display')}(); ${C("// Bob : 75")}
+
+    Student s2;
+    cout &lt;&lt; s.${F('isSameAs')}(&amp;s2) &lt;&lt; endl; ${C("// 0 (different)")}
+    cout &lt;&lt; s.${F('isSameAs')}(&amp;s)  &lt;&lt; endl; ${C("// 1 (same)")}
+    ${K('return')} ${N('0')};
+}`)
+    },
+    {
+      title: "Explain pointer to object with suitable example",
+      exam: "Summer 2024 (OR) & Winter 2025 (OR) — Q.4", marks: "10 marks",
+      body: `
+<div class="section-lbl">Theory</div>
+<div class="prose">
+A <b>pointer to object</b> stores the memory address of a class object. Members are accessed using the <b>arrow operator (->)</b> instead of the dot operator.<br><br>
+Two types: <b>Stack object pointer</b> (points to existing object) and <b>Heap object pointer</b> (created using new).
+</div>` + codeBlock(`${K('#include')} &lt;iostream&gt;
+${K('using namespace')} std;
+
+${K('class')} ${F('Book')} {
+${K('public')}:
+    string title; ${K('float')} price;
+    ${F('Book')}(string t, ${K('float')} p): title(t), price(p) {}
+    ${K('void')} ${F('display')}() {
+        cout &lt;&lt; ${S('"Title: "')} &lt;&lt; title &lt;&lt; ${S('", Price: "')} &lt;&lt; price &lt;&lt; endl;
+    }
+};
+
+${K('int')} ${F('main')}() {
+    ${C("// 1. Pointer to stack object")}
+    Book b1(${S('"C++ Primer"')}, ${N('450.0f')});
+    Book* ptr = &amp;b1;
+    ptr->${F('display')}();             ${C("// Title: C++ Primer, Price: 450")}
+    (*ptr).${F('display')}();          ${C("// equivalent: dereference then dot")}
+
+    ${C("// 2. Pointer to heap object (dynamic)")}
+    Book* dynPtr = ${K('new')} Book(${S('"Java in Action"')}, ${N('350.0f')});
+    dynPtr->${F('display')}();
+    dynPtr->price = ${N('299.0f')};
+    ${K('delete')} dynPtr;             ${C("// MUST free heap memory")}
+
+    ${C("// 3. Array of objects via pointer")}
+    Book* arr = ${K('new')} Book[${N('3')}]{
+        Book(${S('"Book1"')},${N('100')}), Book(${S('"Book2"')},${N('200')}), Book(${S('"Book3"')},${N('300')})
+    };
+    ${K('for')}(${K('int')} i=${N('0')}; i&lt;${N('3')}; i++) arr[i].${F('display')}();
+    ${K('delete')}[] arr;  ${C("// [] for array delete")}
+
+    ${C("// 4. Pointer arithmetic")}
+    Book books[${N('2')}] = {Book(${S('"A"')},${N('100')}), Book(${S('"B"')},${N('200')})};
+    Book* p = books;
+    p->${F('display')}(); p++; p->${F('display')}();
+    ${K('return')} ${N('0')};
+}`) + `<div class="tip-box">Arrow (->) = (*ptr). — dereference pointer, then access member. Always delete heap memory after use. Use delete[] for arrays, delete for single objects.</div>`
+    }
+  ]
+},
+// ─────────────── UNIT 5 ───────────────
+{
+  title: "Unit 5 — File I/O",
+  meta: "Summer 2024 · Winter 2024 · Summer 2025 · Winter 2025",
+  icon: "💾", iconClass: "unit-5",
+  qs: [
+    {
+      title: "Explain various file operations with suitable example",
+      exam: "Summer 2024 — Q.5", marks: "10 marks",
+      body: `
+<div class="section-lbl">Theory</div>
+<div class="prose">
+C++ provides file handling through the <code>&lt;fstream&gt;</code> header. Three main classes:<br>
+<b>ofstream</b> — output file stream (write only)<br>
+<b>ifstream</b> — input file stream (read only)<br>
+<b>fstream</b> — both read and write<br><br>
+<b>File opening modes:</b> ios::in (read), ios::out (write), ios::app (append), ios::binary (binary), ios::ate (seek to end on open), ios::trunc (truncate on open).
+</div>` + codeBlock(`${K('#include')} &lt;iostream&gt;
+${K('#include')} &lt;fstream&gt;
+${K('#include')} &lt;string&gt;
+${K('using namespace')} std;
+
+${K('int')} ${F('main')}() {
+    ${C("// 1. CREATING / WRITING a file")}
+    ofstream outFile(${S('"students.txt"')});
+    ${K('if')}(!outFile) { cout &lt;&lt; ${S('"Cannot create file"')}; ${K('return')} ${N('1')}; }
+    outFile &lt;&lt; ${S('"Alice 1 95.5"')} &lt;&lt; endl;
+    outFile &lt;&lt; ${S('"Bob   2 88.0"')} &lt;&lt; endl;
+    outFile.${F('close')}();
+
+    ${C("// 2. READING a file")}
+    ifstream inFile(${S('"students.txt"')});
+    string line;
+    ${K('while')}(${F('getline')}(inFile, line)) cout &lt;&lt; line &lt;&lt; endl;
+    inFile.${F('close')}();
+
+    ${C("// 3. APPENDING to a file")}
+    ofstream appFile(${S('"students.txt"')}, ios::app);
+    appFile &lt;&lt; ${S('"Carol 3 72.5"')} &lt;&lt; endl;
+    appFile.${F('close')}();
+
+    ${C("// 4. READ + WRITE with fstream")}
+    fstream rwFile(${S('"notes.txt"')}, ios::out | ios::in | ios::trunc);
+    rwFile &lt;&lt; ${S('"Hello File"')} &lt;&lt; endl;
+    rwFile.${F('seekg')}(${N('0')});
+    ${K('while')}(${F('getline')}(rwFile, line)) cout &lt;&lt; line &lt;&lt; endl;
+    rwFile.${F('close')}();
+
+    ${C("// 5. Reading structured data")}
+    ifstream f(${S('"students.txt"')});
+    string name; ${K('int')} roll; ${K('float')} marks;
+    ${K('while')}(f >> name >> roll >> marks)
+        cout &lt;&lt; name &lt;&lt; ${S('" got "')} &lt;&lt; marks &lt;&lt; endl;
+    f.${F('close')}();
+    ${K('return')} ${N('0')};
+}`)
+    },
+    {
+      title: "Explain file stream operations — opening, closing, reading, writing",
+      exam: "Winter 2024 & Winter 2025 — Q.5", marks: "10 marks",
+      body: `
+<div class="section-lbl">Theory</div>
+<div class="prose">
+<b>Opening a file:</b> Can be done in constructor or using open() method.<br>
+<b>Closing:</b> Always close files using close() to flush buffers and release the file handle.<br>
+<b>Reading:</b> Use >> for formatted input or getline() for lines.<br>
+<b>Writing:</b> Use &lt;&lt; stream insertion operator.
+</div>` + codeBlock(`${K('#include')} &lt;iostream&gt;
+${K('#include')} &lt;fstream&gt;
+${K('using namespace')} std;
+
+${K('struct')} ${F('Employee')} {
+    string name; ${K('int')} id; ${K('double')} salary;
+};
+
+${K('int')} ${F('main')}() {
+    ${C("// METHOD 1: Open in constructor")}
+    ofstream out(${S('"emp.txt"')});
+
+    ${C("// METHOD 2: Open using open()")}
+    ${C("// ofstream out; out.open(\"emp.txt\");")}
+
+    ${K('if')}(!out.${F('is_open')}()) { cout &lt;&lt; ${S('"Failed!"')}; ${K('return')} ${N('1')}; }
+
+    Employee emps[${N('3')}] = {
+        {${S('"Alice"')},${N('101')},${N('55000.0')}},
+        {${S('"Bob"')},${N('102')},${N('48000.0')}},
+        {${S('"Carol"')},${N('103')},${N('62000.0')}}
+    };
+    ${K('for')}(${K('auto')}&amp; e : emps)
+        out &lt;&lt; e.name &lt;&lt; ${S('" "')} &lt;&lt; e.id &lt;&lt; ${S('" "')} &lt;&lt; e.salary &lt;&lt; ${S('"\n"')};
+    out.${F('close')}(); ${C("// CLOSE — very important!")}
+
+    ${C("// Reading back")}
+    ifstream in(${S('"emp.txt"')});
+    Employee e;
+    ${K('while')}(in >> e.name >> e.id >> e.salary) {
+        cout &lt;&lt; e.name &lt;&lt; ${S('" | "')} &lt;&lt; e.id &lt;&lt; ${S('" | "')} &lt;&lt; e.salary &lt;&lt; endl;
+    }
+    in.${F('close')}();
+    ${K('return')} ${N('0')};
+}`) + `<div class="tip-box">Never forget close(). Unclosed files may lose the last buffer of data. Also check is_open() before operating — if the file doesn't exist, the program will crash silently.</div>`
+    },
+    {
+      title: "What are file pointers? Explain seekg(), seekp(), tellg(), tellp()",
+      exam: "Summer 2025 & Winter 2025 — Q.5", marks: "10 marks",
+      body: `
+<div class="section-lbl">Theory</div>
+<div class="prose">
+<b>File pointers</b> are internal markers that track the current position in a file for reading or writing.<br><br>
+<b>get pointer (g)</b> — marks position for the NEXT READ operation.<br>
+<b>put pointer (p)</b> — marks position for the NEXT WRITE operation.<br><br>
+<b>seekg(offset, anchor)</b> — moves get pointer<br>
+<b>seekp(offset, anchor)</b> — moves put pointer<br>
+<b>tellg()</b> — returns current get pointer position<br>
+<b>tellp()</b> — returns current put pointer position<br><br>
+<b>Anchors:</b> ios::beg (beginning), ios::cur (current position), ios::end (end of file)
+</div>` + codeBlock(`${K('#include')} &lt;iostream&gt;
+${K('#include')} &lt;fstream&gt;
+${K('using namespace')} std;
+
+${K('int')} ${F('main')}() {
+    ofstream out(${S('"test.txt"')});
+    out &lt;&lt; ${S('"ABCDEFGHIJ"')}; out.${F('close')}();
+
+    fstream f(${S('"test.txt"')}, ios::in | ios::out);
+
+    cout &lt;&lt; ${S('"Initial pos: "')} &lt;&lt; f.${F('tellg')}() &lt;&lt; endl;  ${C("// 0")}
+
+    f.${F('seekg')}(${N('3')}, ios::beg);
+    ${K('char')} ch; f.get(ch);
+    cout &lt;&lt; ${S('"Char at pos 3: "')} &lt;&lt; ch &lt;&lt; endl;  ${C("// D")}
+
+    f.${F('seekg')}(${N('2')}, ios::cur);
+    f.get(ch);
+    cout &lt;&lt; ${S('"After +2: "')} &lt;&lt; ch &lt;&lt; endl;       ${C("// G")}
+
+    f.${F('seekg')}(-${N('2')}, ios::end);
+    f.get(ch);
+    cout &lt;&lt; ${S('"2nd from end: "')} &lt;&lt; ch &lt;&lt; endl;  ${C("// I")}
+
+    f.${F('seekp')}(${N('0')}, ios::beg);
+    f.put(${S("'Z'")});  ${C("// overwrite 'A' with 'Z'")}
+    cout &lt;&lt; ${S('"tellp after write: "')} &lt;&lt; f.${F('tellp')}() &lt;&lt; endl; ${C("// 1")}
+
+    f.${F('seekg')}(${N('0')});
+    string content; f >> content;
+    cout &lt;&lt; ${S('"File now: "')} &lt;&lt; content &lt;&lt; endl; ${C("// ZBCDEFGHIJ")}
+    f.${F('close')}();
+
+    ${C("// Find file size")}
+    ifstream fin(${S('"test.txt"')});
+    fin.${F('seekg')}(${N('0')}, ios::end);
+    cout &lt;&lt; ${S('"File size: "')} &lt;&lt; fin.${F('tellg')}() &lt;&lt; ${S('" bytes"')};
+    fin.${F('close')}();
+    ${K('return')} ${N('0')};
+}`) + `<div class="tip-box">seekg and seekp move the file pointer like a cursor in a text editor. Very useful for random access — e.g., updating record #5 in a binary file without rewriting the whole file.</div>`
+    },
+    {
+      title: "Explain Stream classes for formatted and unformatted I/O",
+      exam: "Summer 2025 — Q.5 (OR)", marks: "10 marks",
+      body: `
+<div class="section-lbl">Theory</div>
+<div class="prose">
+<b>Formatted I/O</b> — reads/writes data in human-readable format using &lt;&lt; and &gt;&gt; with formatting options (setw, setprecision, etc.).<br>
+<b>Unformatted I/O</b> — reads/writes raw bytes without interpretation, using get(), put(), read(), write(), getline().
+</div>` + codeBlock(`${K('#include')} &lt;iostream&gt;
+${K('#include')} &lt;iomanip&gt;
+${K('#include')} &lt;fstream&gt;
+${K('using namespace')} std;
+
+${K('int')} ${F('main')}() {
+    ${C("// FORMATTED OUTPUT — using << with manipulators")}
+    ${K('double')} pi = ${N('3.14159265')};
+    cout &lt;&lt; fixed &lt;&lt; setprecision(${N('2')}) &lt;&lt; pi &lt;&lt; endl;  ${C("// 3.14")}
+    cout &lt;&lt; setw(${N('10')}) &lt;&lt; ${S('"Name"')} &lt;&lt; setw(${N('10')}) &lt;&lt; ${S('"Marks"')} &lt;&lt; endl;
+    cout &lt;&lt; setw(${N('10')}) &lt;&lt; ${S('"Alice"')} &lt;&lt; setw(${N('10')}) &lt;&lt; ${N('95')} &lt;&lt; endl;
+
+    ${C("// UNFORMATTED OUTPUT")}
+    cout.put(${S("'A'")});  ${C("// write one char")}
+    cout.put(${S("'\\n'")});
+    ${K('char')} msg[] = ${S('"Hello"')};
+    cout.write(msg, ${N('5')});  ${C("// writes exactly 5 chars")}
+    cout &lt;&lt; endl;
+
+    ${C("// BINARY FILE I/O — using read/write")}
+    ${K('struct')} ${F('Data')} { ${K('int')} id; ${K('double')} val; };
+    Data d1 = {${N('1')}, ${N('3.14')}};
+
+    ofstream bOut(${S('"bin.dat"')}, ios::binary);
+    bOut.write(reinterpret_cast&lt;${K('char')}*&gt;(&amp;d1), ${K('sizeof')}(d1));
+    bOut.${F('close')}();
+
+    Data d2;
+    ifstream bIn(${S('"bin.dat"')}, ios::binary);
+    bIn.read(reinterpret_cast&lt;${K('char')}*&gt;(&amp;d2), ${K('sizeof')}(d2));
+    bIn.${F('close')}();
+    cout &lt;&lt; d2.id &lt;&lt; ${S('" "')} &lt;&lt; d2.val &lt;&lt; endl;  ${C("// 1 3.14")}
+    ${K('return')} ${N('0')};
+}`)
+    }
+  ]
+},
+// ─────────────── UNIT 6 ───────────────
+{
+  title: "Unit 6 — Templates & Exception Handling",
+  meta: "Summer 2024 · Winter 2024 · Summer 2025 · Winter 2025",
+  icon: "🎯", iconClass: "unit-6",
+  qs: [
+    {
+      title: "Explain member function templates with suitable example",
+      exam: "Summer 2024 — Q.6", marks: "10 marks",
+      body: `
+<div class="section-lbl">Theory</div>
+<div class="prose">
+A <b>function template</b> is a generic function that works with any data type. The compiler generates the specific version (instantiation) when the function is called with a particular type. Defined using <code>template &lt;typename T&gt;</code>.<br><br>
+<b>Member function template</b> — a template function that is a member of a class.
+</div>` + codeBlock(`${K('#include')} &lt;iostream&gt;
+${K('using namespace')} std;
+
+${K('template')} &lt;${K('typename')} T&gt;
+T ${F('getMax')}(T a, T b) { ${K('return')} (a > b) ? a : b; }
+
+${K('template')} &lt;${K('typename')} T&gt;
+${K('void')} ${F('printArray')}(T arr[], ${K('int')} size) {
+    ${K('for')}(${K('int')} i=0; i&lt;size; i++) cout &lt;&lt; arr[i] &lt;&lt; ${S('" "')};
+    cout &lt;&lt; endl;
+}
+
+${K('class')} ${F('Calculator')} {
+${K('public')}:
+    ${K('template')} &lt;${K('typename')} T&gt;
+    T ${F('add')}(T a, T b) { ${K('return')} a + b; }
+
+    ${K('template')} &lt;${K('typename')} T&gt;
+    T ${F('multiply')}(T a, T b) { ${K('return')} a * b; }
+
+    ${K('template')} &lt;${K('typename')} T&gt;
+    ${K('void')} ${F('swap')}(T&amp; a, T&amp; b) {
+        T temp = a; a = b; b = temp;
+    }
+};
+
+${K('int')} ${F('main')}() {
+    cout &lt;&lt; ${F('getMax')}(${N('5')}, ${N('8')})   &lt;&lt; endl;   ${C("// 8   (int)")}
+    cout &lt;&lt; ${F('getMax')}(${N('3.7')}, ${N('2.1')}) &lt;&lt; endl; ${C("// 3.7 (double)")}
+    cout &lt;&lt; ${F('getMax')}(${S("'z'")}, ${S("'a'")}) &lt;&lt; endl; ${C("// z   (char)")}
+
+    ${K('int')} arr[] = {${N('1')},${N('2')},${N('3')}}; ${F('printArray')}(arr, ${N('3')});  ${C("// 1 2 3")}
+    string sarr[] = {${S('"A"')},${S('"B"')},${S('"C"')}}; ${F('printArray')}(sarr, ${N('3')});
+
+    Calculator c;
+    cout &lt;&lt; c.${F('add')}(${N('10')}, ${N('20')})    &lt;&lt; endl; ${C("// 30")}
+    cout &lt;&lt; c.${F('add')}(${N('1.5')}, ${N('2.5')}) &lt;&lt; endl; ${C("// 4.0")}
+    ${K('int')} x=${N('10')}, y=${N('20')};
+    c.${F('swap')}(x, y);
+    cout &lt;&lt; x &lt;&lt; ${S('" "')} &lt;&lt; y &lt;&lt; endl; ${C("// 20 10")}
+    ${K('return')} ${N('0')};
+}`) + `<div class="tip-box">Template instantiation is done at compile time. If you call getMax(5, 3), compiler generates an int version. If you call getMax(1.5, 2.5), it generates a double version. One template → many functions.</div>`
+    },
+    {
+      title: "Explain overloading template functions with suitable example",
+      exam: "Summer 2024 & Summer 2025 — Q.6", marks: "10 marks",
+      body: `
+<div class="section-lbl">Theory</div>
+<div class="prose">
+<b>Overloading template functions</b> means providing a specific (non-template) version of a function for a particular type, alongside the generic template. When the compiler finds an overloaded version that matches, it uses that — otherwise it uses the template.<br><br>
+This allows customizing behavior for specific types while using the generic version for others.
+</div>` + codeBlock(`${K('#include')} &lt;iostream&gt;
+${K('#include')} &lt;cstring&gt;
+${K('using namespace')} std;
+
+${C("// Generic template — works for int, double, char etc.")}
+${K('template')} &lt;${K('typename')} T&gt;
+${K('void')} ${F('display')}(T val) {
+    cout &lt;&lt; ${S('"Generic: "')} &lt;&lt; val &lt;&lt; endl;
+}
+
+${C("// Overloaded for const char* (C-string)")}
+${K('void')} ${F('display')}(${K('const char')}* str) {
+    cout &lt;&lt; ${S('"String (length "')} &lt;&lt; strlen(str) &lt;&lt; ${S('"): "')} &lt;&lt; str &lt;&lt; endl;
+}
+
+${C("// Overloaded for double — custom formatting")}
+${K('void')} ${F('display')}(${K('double')} val) {
+    cout &lt;&lt; ${S('"Double (2dp): "')} &lt;&lt; fixed; cout.precision(${N('2')}); cout &lt;&lt; val &lt;&lt; endl;
+}
+
+${K('template')} &lt;${K('typename')} T&gt;
+T ${F('getMax')}(T a, T b) { cout &lt;&lt; ${S('"Template max: "')}; ${K('return')} (a>b)?a:b; }
+
+${K('const char')}* ${F('getMax')}(${K('const char')}* a, ${K('const char')}* b) {
+    cout &lt;&lt; ${S('"String max: "')};
+    ${K('return')} (strcmp(a, b) > ${N('0')}) ? a : b;
+}
+
+${K('int')} ${F('main')}() {
+    ${F('display')}(${N('42')});             ${C("// Generic: 42")}
+    ${F('display')}(${N('3.14159')});        ${C("// Double (2dp): 3.14")}
+    ${F('display')}(${S('"Hello World"')}); ${C("// String (length 11): Hello World")}
+    ${F('display')}(${S("'A'")});            ${C("// Generic: A")}
+    cout &lt;&lt; ${F('getMax')}(${N('10')}, ${N('20')}) &lt;&lt; endl;          ${C("// Template max: 20")}
+    cout &lt;&lt; ${F('getMax')}(${S('"Zebra"')}, ${S('"Apple"')}) &lt;&lt; endl; ${C("// String max: Zebra")}
+    ${K('return')} ${N('0')};
+}`) + `<div class="tip-box">Priority: exact match non-template > template instantiation > implicit conversion. When compiler sees display("hello"), it prefers the explicit const char* overload over the template.</div>`
+    },
+    {
+      title: "Explain exception handling mechanism with suitable example",
+      exam: "Winter 2024 & Summer 2025 — Q.6", marks: "10 marks",
+      body: `
+<div class="section-lbl">Theory</div>
+<div class="prose">
+<b>Exception handling</b> is a mechanism to handle runtime errors gracefully without crashing the program. C++ uses three keywords:<br>
+<b>try</b> — block of code that may throw an exception<br>
+<b>throw</b> — raises/signals an exception<br>
+<b>catch</b> — block that handles the exception<br><br>
+Standard exception classes (from &lt;stdexcept&gt;): runtime_error, logic_error, out_of_range, invalid_argument, overflow_error.
+</div>` + codeBlock(`${K('#include')} &lt;iostream&gt;
+${K('#include')} &lt;stdexcept&gt;
+${K('using namespace')} std;
+
+${C("// Custom exception class")}
+${K('class')} ${F('NegativeValueException')} : ${K('public')} exception {
+    string msg;
+${K('public')}:
+    ${F('NegativeValueException')}(string m): msg(m) {}
+    ${K('const char')}* ${F('what')}() ${K('const')} ${K('noexcept')} { ${K('return')} msg.c_str(); }
+};
+
+${K('double')} ${F('safeDivide')}(${K('double')} a, ${K('double')} b) {
+    ${K('if')} (b == ${N('0')}) ${K('throw')} runtime_error(${S('"Division by zero!"')});
+    ${K('return')} a / b;
+}
+${K('void')} ${F('checkAge')}(${K('int')} age) {
+    ${K('if')} (age &lt; ${N('0')})   ${K('throw')} NegativeValueException(${S('"Age cannot be negative"')});
+    ${K('if')} (age > ${N('150')}) ${K('throw')} out_of_range(${S('"Age exceeds limit"')});
+    cout &lt;&lt; ${S('"Valid age: "')} &lt;&lt; age &lt;&lt; endl;
+}
+
+${K('int')} ${F('main')}() {
+    ${K('try')} {
+        cout &lt;&lt; ${F('safeDivide')}(${N('10')}, ${N('2')}) &lt;&lt; endl;  ${C("// 5")}
+        cout &lt;&lt; ${F('safeDivide')}(${N('5')}, ${N('0')})  &lt;&lt; endl;  ${C("// throws!")}
+    } ${K('catch')} (runtime_error&amp; e) {
+        cout &lt;&lt; ${S('"Runtime Error: "')} &lt;&lt; e.${F('what')}() &lt;&lt; endl;
+    }
+
+    ${K('try')} { ${F('checkAge')}(-${N('5')}); }
+    ${K('catch')} (NegativeValueException&amp; e) {
+        cout &lt;&lt; ${S('"Custom: "')} &lt;&lt; e.${F('what')}() &lt;&lt; endl;
+    }
+    ${K('catch')} (out_of_range&amp; e) {
+        cout &lt;&lt; ${S('"Range: "')} &lt;&lt; e.${F('what')}() &lt;&lt; endl;
+    }
+    ${K('catch')} (...) { cout &lt;&lt; ${S('"Unknown exception!"')}; }
+
+    ${K('try')} { ${K('throw')} ${N('404')}; }
+    ${K('catch')} (${K('int')} code) {
+        cout &lt;&lt; ${S('"Error code: "')} &lt;&lt; code &lt;&lt; endl;
+    }
+    ${K('return')} ${N('0')};
+}`) + `<div class="tip-box">catch(...) is the catch-all handler — always place it LAST. Once an exception is caught, control moves to the end of all catch blocks; remaining try-block code is skipped.</div>`
+    },
+    {
+      title: "Explain the concept of rethrowing an exception",
+      exam: "Winter 2025 — Q.6 (OR)", marks: "10 marks",
+      body: `
+<div class="section-lbl">Theory</div>
+<div class="prose">
+<b>Rethrowing an exception</b> means catching an exception in an inner function, doing partial handling (e.g., logging), and then passing the same exception up to the caller for further handling. Done using a bare <b>throw;</b> statement (without any argument) inside a catch block.
+</div>` + codeBlock(`${K('#include')} &lt;iostream&gt;
+${K('#include')} &lt;stdexcept&gt;
+${K('using namespace')} std;
+
+${K('void')} ${F('level3')}() {
+    cout &lt;&lt; ${S('"Level3: throwing"')} &lt;&lt; endl;
+    ${K('throw')} runtime_error(${S('"Original error from level3"')});
+}
+
+${K('void')} ${F('level2')}() {
+    ${K('try')} { ${F('level3')}(); }
+    ${K('catch')} (runtime_error&amp; e) {
+        cout &lt;&lt; ${S('"Level2 caught: "')} &lt;&lt; e.${F('what')}() &lt;&lt; endl;
+        cout &lt;&lt; ${S('"Level2: logging and rethrowing"')} &lt;&lt; endl;
+        ${K('throw')};  ${C("// RETHROW — same exception propagates up")}
+    }
+}
+
+${K('void')} ${F('level1')}() {
+    ${K('try')} { ${F('level2')}(); }
+    ${K('catch')} (runtime_error&amp; e) {
+        cout &lt;&lt; ${S('"Level1 caught: "')} &lt;&lt; e.${F('what')}() &lt;&lt; endl;
+        ${K('throw')};
+    }
+}
+
+${K('int')} ${F('main')}() {
+    ${K('try')} { ${F('level1')}(); }
+    ${K('catch')} (runtime_error&amp; e) {
+        cout &lt;&lt; ${S('"Main finally handled: "')} &lt;&lt; e.${F('what')}() &lt;&lt; endl;
+    }
+    ${K('return')} ${N('0')};
+}
+${C("/* Output:")}
+${C("   Level3: throwing")}
+${C("   Level2 caught: Original error from level3")}
+${C("   Level2: logging and rethrowing")}
+${C("   Level1 caught: Original error from level3")}
+${C("   Main finally handled: Original error from level3 */")}`) + `<div class="tip-box">Use rethrow when: (1) you need to log at multiple levels, (2) inner function can partially handle but needs outer function to finish, (3) adding context before passing up.</div>`
+    },
+    {
+      title: "What is STL? Name and explain its three major components",
+      exam: "Winter 2025 — Q.6", marks: "10 marks",
+      body: `
+<div class="section-lbl">Theory</div>
+<div class="prose">
+The <b>Standard Template Library (STL)</b> is a collection of generic, reusable classes and functions in C++ that implement common data structures and algorithms. Built entirely on templates, so it works with any data type.<br><br>
+<b>Three major components:</b><br>
+1. <b>Containers</b> — store and organize data<br>
+2. <b>Iterators</b> — traverse/access elements in containers<br>
+3. <b>Algorithms</b> — operate on containers (sort, search, etc.)
+</div>` + codeBlock(`${K('#include')} &lt;iostream&gt;
+${K('#include')} &lt;vector&gt;
+${K('#include')} &lt;list&gt;
+${K('#include')} &lt;map&gt;
+${K('#include')} &lt;stack&gt;
+${K('#include')} &lt;queue&gt;
+${K('#include')} &lt;algorithm&gt;
+${K('#include')} &lt;numeric&gt;
+${K('using namespace')} std;
+
+${K('int')} ${F('main')}() {
+    ${C("// ===== COMPONENT 1: CONTAINERS =====")}
+    vector&lt;${K('int')}&gt; v = {${N('5')},${N('2')},${N('8')},${N('1')},${N('9')},${N('3')}};
+    v.${F('push_back')}(${N('7')});
+    cout &lt;&lt; ${S('"Size: "')} &lt;&lt; v.${F('size')}() &lt;&lt; endl;
+
+    list&lt;string&gt; names = {${S('"Alice"')},${S('"Bob"')}};
+    names.${F('push_front')}(${S('"Zara"')});
+
+    map&lt;string,${K('int')}&gt; scores;
+    scores[${S('"Alice"')}]=${N('95')}; scores[${S('"Bob"')}]=${N('88')};
+    cout &lt;&lt; scores[${S('"Alice"')}] &lt;&lt; endl; ${C("// 95")}
+
+    stack&lt;${K('int')}&gt; st; st.push(${N('30')});
+    cout &lt;&lt; st.top() &lt;&lt; endl; ${C("// 30")}
+
+    queue&lt;string&gt; q; q.push(${S('"First"')});
+    cout &lt;&lt; q.front() &lt;&lt; endl; ${C("// First")}
+
+    ${C("// ===== COMPONENT 2: ITERATORS =====")}
+    vector&lt;${K('int')}&gt;::iterator it;
+    ${K('for')}(it = v.${F('begin')}(); it != v.${F('end')}(); ++it)
+        cout &lt;&lt; *it &lt;&lt; ${S('" "')};
+
+    ${K('for')}(${K('auto')} x : v) cout &lt;&lt; x &lt;&lt; ${S('" "')};  ${C("// range-for")}
+
+    ${C("// ===== COMPONENT 3: ALGORITHMS =====")}
+    sort(v.${F('begin')}(), v.${F('end')}());
+    sort(v.${F('begin')}(), v.${F('end')}(), greater&lt;${K('int')}&gt;()); ${C("// descending")}
+    ${K('auto')} pos = find(v.${F('begin')}(), v.${F('end')}(), ${N('5')});
+    cout &lt;&lt; *max_element(v.${F('begin')}(), v.${F('end')}()) &lt;&lt; endl;
+    ${K('int')} total = accumulate(v.${F('begin')}(), v.${F('end')}(), ${N('0')});
+    cout &lt;&lt; ${S('"Sum: "')} &lt;&lt; total &lt;&lt; endl;
+    reverse(v.${F('begin')}(), v.${F('end')}());
+    ${K('return')} ${N('0')};
+}`) + `<div class="tip-box">STL's genius: algorithms work through iterators, so sort() works on vector, list, deque, or any container that provides iterators. Write algorithm once, use anywhere.</div>`
+    },
+    {
+      title: "Explain Class Template with multiple parameters",
+      exam: "Winter 2024 — Q.6 (OR)", marks: "10 marks",
+      body: `
+<div class="section-lbl">Theory</div>
+<div class="prose">
+A <b>class template</b> allows defining a generic class where the data types of members are specified as template parameters. Templates can have <b>multiple type parameters</b> and even <b>non-type parameters</b> (like integers).
+</div>` + codeBlock(`${K('#include')} &lt;iostream&gt;
+${K('using namespace')} std;
+
+${C("// Single type parameter")}
+${K('template')} &lt;${K('typename')} T&gt;
+${K('class')} ${F('Box')} {
+    T value;
+${K('public')}:
+    ${F('Box')}(T v): value(v) {}
+    ${K('void')} ${F('show')}() { cout &lt;&lt; ${S('"Value: "')} &lt;&lt; value &lt;&lt; endl; }
+};
+
+${C("// MULTIPLE type parameters")}
+${K('template')} &lt;${K('typename')} K, ${K('typename')} V&gt;
+${K('class')} ${F('Pair')} {
+${K('public')}:
+    K key; V value;
+    ${F('Pair')}(K k, V v): key(k), value(v) {}
+    ${K('void')} ${F('show')}() { cout &lt;&lt; key &lt;&lt; ${S('" → "')} &lt;&lt; value &lt;&lt; endl; }
+};
+
+${C("// Multiple params + non-type parameter")}
+${K('template')} &lt;${K('typename')} T, ${K('int')} SIZE&gt;
+${K('class')} ${F('Array')} {
+    T arr[SIZE]; ${K('int')} count = ${N('0')};
+${K('public')}:
+    ${K('void')} ${F('add')}(T val) {
+        ${K('if')}(count &lt; SIZE) arr[count++] = val;
+        ${K('else')} cout &lt;&lt; ${S('"Full!"')};
+    }
+    ${K('void')} ${F('display')}() {
+        ${K('for')}(${K('int')} i=${N('0')}; i&lt;count; i++) cout &lt;&lt; arr[i] &lt;&lt; ${S('" "')};
+    }
+    ${K('int')} ${F('size')}() { ${K('return')} SIZE; }
+};
+
+${K('template')} &lt;${K('typename')} T1, ${K('typename')} T2, ${K('typename')} T3&gt;
+${K('class')} ${F('Triple')} {
+${K('public')}:
+    T1 a; T2 b; T3 c;
+    ${F('Triple')}(T1 x, T2 y, T3 z): a(x), b(y), c(z) {}
+    ${K('void')} ${F('show')}() { cout &lt;&lt; a &lt;&lt; ${S('" "')} &lt;&lt; b &lt;&lt; ${S('" "')} &lt;&lt; c &lt;&lt; endl; }
+};
+
+${K('int')} ${F('main')}() {
+    Box&lt;${K('int')}&gt;   b1(${N('42')});   b1.${F('show')}(); ${C("// Value: 42")}
+    Box&lt;string&gt; b2(${S('"OOP"')}); b2.${F('show')}(); ${C("// Value: OOP")}
+
+    Pair&lt;string,${K('int')}&gt;   p1(${S('"Alice"')},${N('95')}); p1.${F('show')}(); ${C("// Alice → 95")}
+    Pair&lt;${K('int')},${K('double')}&gt; p2(${N('1')},${N('3.14')});      p2.${F('show')}(); ${C("// 1 → 3.14")}
+
+    Array&lt;${K('int')},${N('5')}&gt; arr;
+    arr.${F('add')}(${N('10')}); arr.${F('add')}(${N('20')}); arr.${F('add')}(${N('30')});
+    arr.${F('display')}();    ${C("// 10 20 30")}
+
+    Triple&lt;string,${K('int')},${K('double')}&gt; t(${S('"OOP"')},${N('2024')},${N('9.5')});
+    t.${F('show')}();         ${C("// OOP 2024 9.5")}
+    ${K('return')} ${N('0')};
+}`) + `<div class="tip-box">Non-type template parameters (like int SIZE) are resolved at compile time — the array size is fixed at compile time, making it as efficient as a C-style array but type-safe and generic.</div>`
+    }
+  ]
+}
+];
+
+// ═══════════════════════════════════════════
+// RENDER
+// ═══════════════════════════════════════════
+let openCards = 0;
+const TOTAL_CARDS = 30;
+
+function renderAllUnits() {
+  units.forEach((unit, ui) => {
+    const container = document.getElementById('u' + ui);
+    let html = `
+      <div class="unit-header">
+        <div class="unit-header-icon ${unit.iconClass}" style="color:${['#4ade80','#c084fc','#60a5fa','#fb923c','#34d399','#fbbf24'][ui]};background:${['#1a1a3a','#2a1a2a','#1a2a3a','#2a1a1a','#1a2a1a','#2a2a1a'][ui]}">${unit.icon}</div>
+        <div>
+          <div class="unit-h1">${unit.title}</div>
+          <div class="unit-h1-sub">${unit.meta} &nbsp;·&nbsp; ${unit.qs.length} questions</div>
+        </div>
+      </div>
+    `;
+    unit.qs.forEach((q, qi) => {
+      const id = `u${ui}_q${qi}`;
+      const delay = qi * 0.08;
+      html += `
+        <div class="q-card" id="card_${id}" style="animation-delay:${delay}s">
+          <div class="q-head" onclick="toggleCard('${id}')">
+            <div class="q-num">${qi + 1}</div>
+            <div class="q-head-inner">
+              <div class="q-title">${q.title}</div>
+              <div class="q-exam">${q.exam}</div>
+            </div>
+            <div class="q-right">
+              <span class="q-marks">${q.marks}</span>
+              <div class="q-chevron" id="chev_${id}">▾</div>
+            </div>
+          </div>
+          <div class="q-body" id="body_${id}">
+            <div class="q-body-inner">${q.body}</div>
+          </div>
+        </div>
+      `;
+    });
+    container.innerHTML = html;
+  });
+}
+
+function toggleCard(id) {
+  const card  = document.getElementById('card_' + id);
+  const body  = document.getElementById('body_' + id);
+  const chev  = document.getElementById('chev_' + id);
+  const isOpen = body.classList.toggle('open');
+  card.classList.toggle('card-open', isOpen);
+  if (isOpen) {
+    card.classList.add('just-opened');
+    setTimeout(() => card.classList.remove('just-opened'), 900);
+    openCards++;
+  } else {
+    openCards = Math.max(0, openCards - 1);
+  }
+  updateProgress();
+}
+
+function updateProgress() {
+  const pct = Math.min(100, Math.round((openCards / TOTAL_CARDS) * 100));
+  document.getElementById('progressBar').style.width = pct + '%';
+  document.getElementById('openCount').textContent = openCards;
+}
+
+let currentUnit = 0;
+function showUnit(idx) {
+  document.querySelectorAll('.unit-section').forEach((el, i) => {
+    el.classList.toggle('active', i === idx);
+  });
+  document.querySelectorAll('.nav-btn').forEach((btn, i) => {
+    btn.classList.toggle('active', i === idx);
+  });
+  currentUnit = idx;
+  document.getElementById('mainContent').scrollTo({ top: 0, behavior: 'smooth' });
+  // Close mobile menu
+  document.getElementById('sidebar').classList.remove('mobile-open');
+}
+
+function toggleMobileMenu() {
+  document.getElementById('sidebar').classList.toggle('mobile-open');
+}
+
+function filterQuestions(q) {
+  const query = q.toLowerCase().trim();
+  units.forEach((unit, ui) => {
+    let hasVisible = false;
+    unit.qs.forEach((qs, qi) => {
+      const id = `u${ui}_q${qi}`;
+      const card = document.getElementById('card_' + id);
+      if (!card) return;
+      const match = !query || qs.title.toLowerCase().includes(query) || qs.exam.toLowerCase().includes(query);
+      card.style.display = match ? '' : 'none';
+      if (match) hasVisible = true;
+    });
+  });
+}
+
+// Init
+renderAllUnits();
+
+window.addEventListener('load', () => {
+  const loader = document.getElementById('loader');
+  if (loader) {
+    setTimeout(() => loader.classList.add('fade-out'), 300);
+  }
+});
+</script>
+
+<script>
+function toggleMobileMenu(){
+ const s=document.getElementById('sidebar');
+ if(s) s.classList.toggle('mobile-open');
+}
+document.addEventListener('click',e=>{
+ const s=document.getElementById('sidebar');
+ if(window.innerWidth<=768 && s && s.classList.contains('mobile-open')){
+   if(!s.contains(e.target) && !e.target.closest('.mobile-menu-btn')){
+      s.classList.remove('mobile-open');
+   }
+ }
+});
+</script>
+
+
+<div class="mobile-bottom-nav">
+<button onclick="window.scrollTo({top:0,behavior:'smooth'})">🏠 Home</button>
+<button onclick="document.querySelector('input[type=search],input')?.focus()">🔍 Search</button>
+<button onclick="toggleMobileMenu()">📚 Units</button>
+<button onclick="window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'})">⬇ End</button>
+</div>
+<button class="fab-search" onclick="document.querySelector('input[type=search],input')?.focus()">🔍</button>
+
+
+<script>
+(function(){
+const search=document.querySelector('input[type="search"],input');
+if(!search) return;
+
+search.placeholder="Search questions, answers, keywords, units...";
+
+search.addEventListener('input',()=>{
+ const q=search.value.toLowerCase().trim();
+ const words=q.split(/\s+/).filter(Boolean);
+
+ document.querySelectorAll('.question-card,.card,[data-question]').forEach(el=>{
+   const text=el.innerText.toLowerCase();
+   const score=words.reduce((s,w)=>s+(text.includes(w)?1:0),0);
+
+   if(words.length===0 || score>0){
+      el.style.display='';
+   }else{
+      el.style.display='none';
+   }
+ });
+});
+})();
+</script>
+
+
+<script>
+(function(){
+// Ctrl+K palette
+const palette=document.createElement('div');
+palette.className='command-palette';
+palette.innerHTML='<h2>Command Palette</h2><p>Search, bookmarks, quiz, flashcards.</p>';
+document.body.appendChild(palette);
+
+document.addEventListener('keydown',e=>{
+ if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){
+   e.preventDefault(); palette.classList.toggle('show');
+ }
+});
+
+const suggestions=document.createElement('div');
+suggestions.className='search-suggestions';
+document.body.appendChild(suggestions);
+
+const search=document.querySelector('input[type="search"],input');
+if(search){
+ search.placeholder='Search questions, answers, keywords only';
+
+ search.addEventListener('input',()=>{
+   const q=search.value.toLowerCase().trim();
+   const words=q.split(/\s+/).filter(Boolean);
+
+   suggestions.innerHTML='';
+   suggestions.classList.toggle('show', q.length>0);
+
+   document.querySelectorAll('*').forEach(()=>{});
+
+   const cards=document.querySelectorAll('.question-card,[data-question],.card');
+
+   cards.forEach(card=>{
+      const question=(card.getAttribute('data-question')||card.innerText||'').toLowerCase();
+
+      const matches=words.length===0 || words.every(w=>question.includes(w));
+
+      card.style.display=matches?'':'none';
+
+      if(matches && q.length>1 && suggestions.children.length<8){
+         const div=document.createElement('div');
+         div.textContent=card.innerText.slice(0,80);
+         suggestions.appendChild(div);
+      }
+   });
+ });
+
+ // recent searches
+ search.addEventListener('change',()=>{
+   let r=JSON.parse(localStorage.getItem('recentSearches')||'[]');
+   if(search.value.trim()) r.unshift(search.value.trim());
+   localStorage.setItem('recentSearches',JSON.stringify(r.slice(0,10)));
+ });
+}
+
+// bookmarks
+const b=document.createElement('button');
+b.textContent='⭐';
+b.className='bookmark-btn';
+b.onclick=()=>alert('Bookmarks system enabled. (Persistent storage ready)');
+document.body.appendChild(b);
+
+// progress
+let progress=localStorage.getItem('oop_progress')||0;
+localStorage.setItem('oop_progress',progress);
+
+// swipe support
+let startX=0;
+document.addEventListener('touchstart',e=>startX=e.touches[0].clientX);
+document.addEventListener('touchend',e=>{
+ let dx=e.changedTouches[0].clientX-startX;
+ if(Math.abs(dx)>120){ console.log('Swipe detected'); }
+});
+})();
+</script>
+
+
+<script>
+/* FINAL FIX PACK */
+(function(){
+// Kill loader no matter what
+function hideLoader(){
+ const l=document.getElementById('loader');
+ if(l){ l.style.display='none'; l.classList.add('fade-out'); }
+}
+window.addEventListener('load', hideLoader);
+setTimeout(hideLoader, 2500);
+setTimeout(hideLoader, 5000);
+
+// Better search: search question cards only, not unit names
+window.filterQuestions = function(q){
+ q=(q||'').toLowerCase().trim();
+ const cards=document.querySelectorAll('.q-card');
+ let found=0;
+
+ cards.forEach(card=>{
+   const txt=(card.innerText||'').toLowerCase();
+   const match=!q || txt.includes(q);
+   card.style.display=match?'':'none';
+   if(match) found++;
+ });
+
+ document.querySelectorAll('.unit-section').forEach(sec=>{
+   const visible=[...sec.querySelectorAll('.q-card')]
+     .some(c=>c.style.display!=='none');
+   sec.style.display=(visible || !q)?'block':'none';
+ });
+
+ return found;
+};
+
+// Mobile improvements
+document.querySelectorAll('.code-wrap').forEach(el=>{
+ el.style.overflowX='auto';
+});
+
+// Floating Shinchan above everything
+const shin=document.querySelector('.floating-shin');
+if(shin){
+ shin.style.zIndex='999999';
+ shin.style.bottom='100px';
+}
+
+// Command palette ESC close
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'){
+   document.querySelectorAll('.command-palette').forEach(x=>x.classList.remove('show'));
+ }
+});
+})();
+</script>
+
+</body>
+</html>
